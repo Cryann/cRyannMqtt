@@ -40,13 +40,13 @@ public class ProcessSelector {
         PUBREC      (MqttMessageType.PUBREC     ,       "processConnect"),
         PUBREL      (MqttMessageType.PUBREL     ,       "processConnect"),
         PUBCOMP     (MqttMessageType.PUBCOMP    ,       "processConnect"),
-        SUBSCRIBE   (MqttMessageType.SUBSCRIBE  ,       "processConnect"),
-        SUBACK      (MqttMessageType.SUBACK     ,       "processConnect"),
-        UNSUBSCRIBE (MqttMessageType.UNSUBSCRIBE,       "processConnect"),
+        SUBSCRIBE   (MqttMessageType.SUBSCRIBE  ,       "processSubScribe"),
+        SUBACK      (MqttMessageType.SUBACK     ,       null),
+        UNSUBSCRIBE (MqttMessageType.UNSUBSCRIBE,       "processUnSubScribe"),
         UNSUBACK    (MqttMessageType.UNSUBACK   ,       "processConnect"),
-        PINGREQ     (MqttMessageType.PINGREQ    ,       "processConnect"),
+        PINGREQ     (MqttMessageType.PINGREQ    ,       "processPingReq"),
         PINGRESP    (MqttMessageType.PINGRESP   ,       "processConnect"),
-        DISCONNECT  (MqttMessageType.DISCONNECT ,       "processConnect");
+        DISCONNECT  (MqttMessageType.DISCONNECT ,       "processDisConnect");
 
         MqttMessageType messageType;
         String processName;

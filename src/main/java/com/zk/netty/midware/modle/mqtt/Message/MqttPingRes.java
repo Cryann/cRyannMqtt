@@ -8,9 +8,9 @@ import io.netty.handler.codec.mqtt.MqttMessage;
  * @date 2018/12/14 0014 14:35
  * @description:
  */
+public class MqttPingRes extends MqttMessage {
 
-public class MqttPingReq extends MqttMessage {
-    public MqttPingReq(MqttFixedHeader mqttFixedHeader, Object variableHeader, Object payload) {
-        super(mqttFixedHeader, variableHeader, payload);
+    public MqttPingRes(MqttFixedHeader mqttFixedHeader) {
+        super(mqttFixedHeader);
     }
 }

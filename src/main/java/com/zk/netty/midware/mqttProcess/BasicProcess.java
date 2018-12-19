@@ -1,7 +1,6 @@
 package com.zk.netty.midware.mqttProcess;
 
 import io.netty.channel.Channel;
-import io.netty.channel.ChannelHandlerContext;
 
 /**
  * @author cRyann
