@@ -6,7 +6,7 @@ package com.zk.netty.midware.enums;
  * @author lxr
  * @create 2017-11-29 15:25
  **/
-public enum  SubStatus {
+public enum SubStatus {
     YES,
     NO
 }

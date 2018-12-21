@@ -18,19 +18,19 @@ public class SpringContextUtils implements ApplicationContextAware {
     private static ApplicationContext applicationContext;
 
     /**
-     * 实现ApplicationContextAware接口的context注入函数, 将其存入静态变量.
-     */
-    public void setApplicationContext(ApplicationContext applicationContext) {
-
-        SpringContextUtils.applicationContext = applicationContext; // NOSONAR
-    }
-
-    /**
      * 取得存储在静态变量中的ApplicationContext.
      */
     public static ApplicationContext getApplicationContext() {
         checkApplicationContext();
         return applicationContext;
+    }
+
+    /**
+     * 实现ApplicationContextAware接口的context注入函数, 将其存入静态变量.
+     */
+    public void setApplicationContext(ApplicationContext applicationContext) {
+
+        SpringContextUtils.applicationContext = applicationContext; // NOSONAR
     }
 
     private static void checkApplicationContext() {
@@ -55,8 +55,8 @@ public class SpringContextUtils implements ApplicationContextAware {
         return applicationContext.getBean(requiredType);
     }
 
-    public static void put(Class<?> clazz){
-        DefaultListableBeanFactory beanFactory = (DefaultListableBeanFactory)applicationContext.getParentBeanFactory();
+    public static void put(Class<?> clazz) {
+        DefaultListableBeanFactory beanFactory = (DefaultListableBeanFactory) applicationContext.getParentBeanFactory();
         BeanDefinition beanDefinition = new GenericBeanDefinition();
         beanDefinition.setBeanClassName(clazz.getName());
         beanFactory.registerBeanDefinition(clazz.getName(), beanDefinition);

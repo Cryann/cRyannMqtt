@@ -1,6 +1,6 @@
 package com.zk.netty.midware.modle;
 
-import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.Channel;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,7 +17,7 @@ import java.util.Map;
 public class ChannelPool {
 
     private static ChannelPool contextPool = null;
-    private Map<String, ChannelHandlerContext> map = new Hashtable<>();
+    private Map<String, Channel> map = new Hashtable<>();
 
     private ChannelPool() {
     }
@@ -29,17 +29,17 @@ public class ChannelPool {
         return contextPool;
     }
 
-    public void addContext(ChannelHandlerContext context) {
-        if (context != null) {
-            log.info("Add Accessor [{}]", context.channel().id().asLongText());
-            map.put(context.channel().id().asLongText(), context);
+    public void addContext(Channel channel) {
+        if (channel != null) {
+            log.info("Add Accessor [{}]", channel.id().asLongText());
+            map.put(channel.id().asLongText(), channel);
         }
     }
 
-    public void delContext(ChannelHandlerContext context) {
-        if (context != null) {
-            log.info("Add Accessor [{}]", context.channel().id().asLongText());
-            map.remove(context.channel().id().asLongText(), context);
+    public void delContext(Channel channel) {
+        if (channel != null) {
+            log.info("Add Accessor [{}]", channel.id().asLongText());
+            map.remove(channel.id().asLongText(), channel);
         }
     }
 
@@ -47,7 +47,7 @@ public class ChannelPool {
         map.remove(key);
     }
 
-    public ChannelHandlerContext getContext(String key) {
+    public Channel getContext(String key) {
         return map.get(key);
     }
 

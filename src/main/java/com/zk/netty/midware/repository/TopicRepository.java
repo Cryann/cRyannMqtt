@@ -1,8 +1,9 @@
 package com.zk.netty.midware.repository;
 
-import com.zk.netty.midware.modle.Accessor;
 import com.zk.netty.midware.modle.Topic;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
 
 /**
  * @author cRyann
@@ -10,5 +11,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * @description:
  */
 public interface TopicRepository extends JpaRepository<Topic, String> {
-    Topic findByUrlContains(String url);
+    Optional<Topic> findByTopicFilter(String string);
 }

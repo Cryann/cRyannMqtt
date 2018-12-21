@@ -1,9 +1,12 @@
 package com.zk.netty.midware.modle;
 
+import io.netty.handler.codec.mqtt.MqttQoS;
 import lombok.Data;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.*;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.Id;
 
 /**
  * @author cRyann
@@ -19,14 +22,11 @@ public class Message {
     @GeneratedValue(generator = "idGenerator")
     private String id;
 
-    private short packageType;
-    private short serialNo;
     private int dataLen;
     private byte[] data;
     private int crcLen;
     private byte[] crc;
+    private MqttQoS Qos;
 
-    @ManyToOne
-    @JoinColumn(name = "topics_id")
-    private Topic topic;
+    private String topicFilter;
 }

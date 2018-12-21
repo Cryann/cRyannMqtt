@@ -1,9 +1,8 @@
 package com.zk.netty.midware.mqttProcess;
 
-import io.netty.handler.codec.mqtt.MqttMessage;
+import io.netty.handler.codec.mqtt.MqttFixedHeader;
 import io.netty.handler.codec.mqtt.MqttMessageType;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -21,11 +20,12 @@ public class ProcessSelector {
     @Autowired
     Map<String, BasicProcess> processMap;
 
-    public BasicProcess getProvess(Object object) {
-        MqttMessage mqttMessage = (MqttMessage) object;
-        String processName = SelectorMapper.getProcessName(mqttMessage.fixedHeader().messageType());
-        log.info("GET Process :[{}]", processName);
-        if (processMap != null) {
+    public BasicProcess getProvess(MqttFixedHeader fixedHeader) {
+//        String processName = SelectorMapper.getProcessName(mqttMessage.fixedHeader().messageType());
+//        MqttFixedHeader fixedHeader = mqttMessage.fixedHeader();
+        if (processMap != null && fixedHeader != null) {
+            String processName = SelectorMapper.getProcessName(fixedHeader.messageType());
+            log.info("GET Process :[{}]", processName);
             return processMap.get(processName);
         }
         return null;
@@ -33,20 +33,20 @@ public class ProcessSelector {
 
 
     public enum SelectorMapper {
-        CONNECT     (MqttMessageType.CONNECT    ,       "processConnect"),
-        CONNACK     (MqttMessageType.CONNACK    ,       "processConnect"),
-        PUBLISH     (MqttMessageType.PUBLISH    ,       "processConnect"),
-        PUBACK      (MqttMessageType.PUBACK     ,       "processConnect"),
-        PUBREC      (MqttMessageType.PUBREC     ,       "processConnect"),
-        PUBREL      (MqttMessageType.PUBREL     ,       "processConnect"),
-        PUBCOMP     (MqttMessageType.PUBCOMP    ,       "processConnect"),
-        SUBSCRIBE   (MqttMessageType.SUBSCRIBE  ,       "processSubScribe"),
-        SUBACK      (MqttMessageType.SUBACK     ,       null),
-        UNSUBSCRIBE (MqttMessageType.UNSUBSCRIBE,       "processUnSubScribe"),
-        UNSUBACK    (MqttMessageType.UNSUBACK   ,       "processConnect"),
-        PINGREQ     (MqttMessageType.PINGREQ    ,       "processPingReq"),
-        PINGRESP    (MqttMessageType.PINGRESP   ,       "processConnect"),
-        DISCONNECT  (MqttMessageType.DISCONNECT ,       "processDisConnect");
+        CONNECT(MqttMessageType.CONNECT, "processConnect"),
+        CONNACK(MqttMessageType.CONNACK, "processConnect"),
+        PUBLISH(MqttMessageType.PUBLISH, "processPublish"),
+        PUBACK(MqttMessageType.PUBACK, null),
+        PUBREC(MqttMessageType.PUBREC, "processConnect"),
+        PUBREL(MqttMessageType.PUBREL, "processConnect"),
+        PUBCOMP(MqttMessageType.PUBCOMP, "processConnect"),
+        SUBSCRIBE(MqttMessageType.SUBSCRIBE, "processSubScribe"),
+        SUBACK(MqttMessageType.SUBACK, null),
+        UNSUBSCRIBE(MqttMessageType.UNSUBSCRIBE, "processUnSubScribe"),
+        UNSUBACK(MqttMessageType.UNSUBACK, "processConnect"),
+        PINGREQ(MqttMessageType.PINGREQ, "processPingReq"),
+        PINGRESP(MqttMessageType.PINGRESP, "processConnect"),
+        DISCONNECT(MqttMessageType.DISCONNECT, "processDisConnect");
 
         MqttMessageType messageType;
         String processName;

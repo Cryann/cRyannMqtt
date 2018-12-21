@@ -8,7 +8,7 @@ package com.zk.netty.midware.enums;/**
  * @author lxr
  * @create 2017-11-23 16:04
  **/
-public enum  SessionStatus {
+public enum SessionStatus {
 
     OPEN,
     CLOSE

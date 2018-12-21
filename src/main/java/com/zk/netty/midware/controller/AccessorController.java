@@ -1,11 +1,10 @@
 package com.zk.netty.midware.controller;
 
 import com.zk.netty.midware.modle.Accessor;
-import com.zk.netty.midware.modle.ChannelPool;
 import com.zk.netty.midware.modle.Topic;
 import com.zk.netty.midware.repository.AccessorRepository;
 import com.zk.netty.midware.repository.TopicRepository;
-import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.Channel;
 import io.swagger.annotations.Api;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,36 +23,36 @@ import java.util.Set;
 @RestController("AccessorController")
 @RequestMapping("/test")
 @Api("localTest")
-public class AccessorController implements RegisteredClient<ChannelHandlerContext>, SubscribeTopics {
+public class AccessorController implements RegisteredClient<Channel>, SubscribeTopics {
     @Autowired
     AccessorRepository accessorRepository;
     @Autowired
     TopicRepository topicRepository;
 
     @Override
-    public String registered(ChannelHandlerContext context) {
+    public String registered(Channel channel) {
         //TODO add H2 DB
         //TODO add Pool
-        String id = context.channel().id().asLongText();
-        Accessor accessor = accessorRepository.findByChannelId(id);
-        if (accessor == null) {
-            accessor = new Accessor();
-            accessor.setChannelId(id);
-            accessor.setActiveTime(System.currentTimeMillis());
-            accessorRepository.save(accessor);
-            ChannelPool.instance().addContext(context);
-        }
+        String id = channel.id().asLongText();
+//        Accessor accessor = accessorRepository.findByChannelId(id);
+//        if (accessor == null) {
+//            accessor = new Accessor();
+//            accessor.setChannelId(id);
+//            accessor.setActiveTime(System.currentTimeMillis());
+//            accessorRepository.save(accessor);
+//            ChannelPool.instance().addContext(channel);
+//        }
         return id;
     }
 
     @Override
-    public String unRegistered(ChannelHandlerContext context) {
-        String id = context.channel().id().asLongText();
-        Accessor accessor = accessorRepository.findByChannelId(id);
-        if (accessor != null) {
-            accessorRepository.delete(accessor);
-            ChannelPool.instance().delContext(context);
-        }
+    public String unRegistered(Channel channel) {
+        String id = channel.id().asLongText();
+//        Accessor accessor = accessorRepository.findByChannelId(id);
+//        if (accessor != null) {
+//            accessorRepository.delete(accessor);
+//            ChannelPool.instance().delContext(channel);
+//        }
         return id;
     }
 
@@ -62,16 +61,14 @@ public class AccessorController implements RegisteredClient<ChannelHandlerContex
         Set set = new HashSet<>();
 
         List<String> list = Arrays.asList(urls);
-        for (String url : list) {
-            Topic topic = topicRepository.findByUrlContains(url);
-            if (topic == null) {
-                topic = new Topic();
-                topic.setUrl(url);
-                topic.setAccessor(accessor);
-                set.add(topic);
-            }
-        }
-        topicRepository.saveAll(set);
+//        for (String url : list) {
+//            Topic topic = topicRepository.findByTopicFilter(url).get();
+//            if (topic == null) {
+//                topic = new Topic();
+//                set.add(topic);
+//            }
+//        }
+//        topicRepository.saveAll(set);
         return false;
     }
 }

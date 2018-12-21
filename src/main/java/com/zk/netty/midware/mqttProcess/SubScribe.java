@@ -1,11 +1,13 @@
 package com.zk.netty.midware.mqttProcess;
 
+import com.zk.netty.midware.service.Impl.MqttSubjectImpl;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.mqtt.*;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.A;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -17,14 +19,18 @@ import java.util.List;
 @Slf4j
 public class SubScribe implements BasicProcess<MqttSubscribeMessage> {
 
+    @Autowired
+    MqttSubjectImpl mqttSubject;
+
     @Override
     public void process(Channel ctx, MqttSubscribeMessage msg) {
         log.info("Process Action : [{}]", this.getClass().getSimpleName());
         // TODO 处理
+        mqttSubject.addSubject(ctx,msg);
 
+        List<MqttTopicSubscription> list = msg.payload().topicSubscriptions();
         MqttFixedHeader fixedHeader = new MqttFixedHeader(MqttMessageType.SUBACK, false, MqttQoS.AT_MOST_ONCE, false, 0);
         MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(msg.variableHeader().messageId());
-        List<MqttTopicSubscription> list = msg.payload().topicSubscriptions();
 
         int[] integers = list.stream().mapToInt(sub -> sub.qualityOfService().value()).toArray();
 //        for (MqttTopicSubscription subscription : list) {

@@ -18,6 +18,10 @@ public class CacheMap<K, V> {
 
     private ConcurrentHashMap<K, Node<K, V>> datas = new ConcurrentHashMap<>();
 
+    public static void main(String[] args) {
+        System.out.println(StringUtils.startsWith("/t1/t2", "/t1"));
+    }
+
     public boolean putData(K[] topic, V v) {
         if (topic.length == 1) {
             Node<K, V> kvNode = buildOne(topic[0], v);
@@ -82,19 +86,18 @@ public class CacheMap<K, V> {
         return node;
     }
 
-
     class Node<K, V> {
 
         private final K topic;
-        private volatile ConcurrentHashMap<K, Node<K, V>> map = new ConcurrentHashMap<>();
         List<V> vs = new CopyOnWriteArrayList<>();
-
-        public K getTopic() {
-            return topic;
-        }
+        private volatile ConcurrentHashMap<K, Node<K, V>> map = new ConcurrentHashMap<>();
 
         Node(K topic) {
             this.topic = topic;
+        }
+
+        public K getTopic() {
+            return topic;
         }
 
         public boolean delValue(V v) {
@@ -123,10 +126,5 @@ public class CacheMap<K, V> {
         public List<V> get() {
             return vs;
         }
-    }
-
-
-    public static void main(String[] args) {
-        System.out.println(StringUtils.startsWith("/t1/t2", "/t1"));
     }
 }

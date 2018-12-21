@@ -1,9 +1,13 @@
 package com.zk.netty.midware.modle;
 
+import io.netty.channel.Channel;
 import lombok.Data;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.*;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.Id;
+import javax.persistence.Transient;
 import java.util.Set;
 
 /**
@@ -22,11 +26,16 @@ public class Accessor {
 
     protected String accessorName;
 
+    protected String accessorIp;
+
     protected String channelId;
 
     protected Long activeTime;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "accessor")
-    protected Set<Topic> topics;
+    protected String topicFilter;
+
+    @Transient
+    protected Channel channel;
+
 
 }

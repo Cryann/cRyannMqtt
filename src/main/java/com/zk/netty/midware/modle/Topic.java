@@ -4,7 +4,8 @@ import lombok.Data;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * @author cRyann
@@ -18,13 +19,10 @@ public class Topic {
     @GenericGenerator(name = "idGenerator", strategy = "uuid")
     @GeneratedValue(generator = "idGenerator")
     private String id;
-    private String url;
+    private String topicFilter;
     private String permission;
 
-    @ManyToOne
-    @JoinColumn(name = "accessor_id")
-    private Accessor accessor;
+    @ManyToMany(cascade={CascadeType.REFRESH, CascadeType.MERGE}, fetch= FetchType.EAGER)
+    private Set<Accessor> accessors = new HashSet<>();
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "topic")
-    private List<Message> messages;
 }

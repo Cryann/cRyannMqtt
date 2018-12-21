@@ -7,7 +7,7 @@ package com.zk.netty.midware.enums;
  * @author lxr
  * @create 2018-01-06 15:13
  **/
-public enum  ProtocolEnum {
+public enum ProtocolEnum {
 
     MQTT,
 
