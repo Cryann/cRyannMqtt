@@ -11,5 +11,5 @@ import java.util.Optional;
  * @description:
  */
 public interface TopicRepository extends JpaRepository<Topic, String> {
-    Optional<Topic> findByTopicFilter(String string);
+    Optional<Topic> findByTopicName(String string);
 }

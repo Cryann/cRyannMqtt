@@ -6,6 +6,8 @@ import io.netty.channel.ChannelPipeline;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.codec.mqtt.MqttDecoder;
 import io.netty.handler.codec.mqtt.MqttEncoder;
+import io.netty.handler.logging.LoggingHandler;
+import io.netty.util.internal.logging.InternalLogLevel;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,5 +36,6 @@ public class ProtocolInitializer extends ChannelInitializer<SocketChannel> {
         pipeline.addLast("decoder", new MqttDecoder());
         pipeline.addLast("handler", nettyServerHandler);
         pipeline.addLast("encoder", MqttEncoder.INSTANCE);
+        pipeline.addLast("logging", new LoggingHandler());
     }
 }

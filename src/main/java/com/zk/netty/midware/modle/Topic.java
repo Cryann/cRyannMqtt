@@ -19,8 +19,18 @@ public class Topic {
     @GenericGenerator(name = "idGenerator", strategy = "uuid")
     @GeneratedValue(generator = "idGenerator")
     private String id;
-    private String topicFilter;
+    private String topicName;
     private String permission;
+
+    /**父*/
+    @ManyToOne
+    @JoinColumn(name="parent_id")
+    private Topic parent;
+
+    /**子*/
+    @OneToMany(cascade=CascadeType.ALL,fetch=FetchType.LAZY)
+//    @JoinColumn(name="parent_id")
+    private Set<Topic> childrens = new HashSet<>();
 
     @ManyToMany(cascade={CascadeType.REFRESH, CascadeType.MERGE}, fetch= FetchType.EAGER)
     private Set<Accessor> accessors = new HashSet<>();

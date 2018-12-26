@@ -32,7 +32,7 @@ public class Accessor {
 
     protected Long activeTime;
 
-    protected String topicFilter;
+    protected String topicName;
 
     @Transient
     protected Channel channel;

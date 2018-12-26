@@ -8,13 +8,14 @@ import com.zk.netty.midware.repository.TopicRepository;
 import com.zk.netty.midware.service.MqttAccessor;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
-import io.netty.channel.pool.ChannelPool;
 import io.netty.handler.codec.mqtt.*;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -39,7 +40,6 @@ public class AccessorImpl implements MqttAccessor {
                 new MqttPublishVariableHeader(msg.getTopic(), msg.getMessageId()),
                 Unpooled.buffer().writeBytes(msg.getByteBuf())
         );
-        log.error(message.toString());
         channel.writeAndFlush(message.retain());
         return true;
     }
@@ -82,15 +82,29 @@ public class AccessorImpl implements MqttAccessor {
     @Override
     public List<Channel> getAccessor(String topicFilter) {
         List<Channel> channels = new ArrayList<>();
-        topicRepository.findByTopicFilter(topicFilter).ifPresent(o -> {
+        // TODO 根据Access 获取Channel
+        topicRepository.findByTopicName(topicFilter).ifPresent(o -> {
             Set<Accessor> accessors = o.getAccessors();
             accessors.stream().forEach(a -> {
                 a.setChannel(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
                 channels.add(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
             });
         });
-        //TODO 根据topic 获取Acc
-        // 根据Access 获取Channel
+
         return channels;
+    }
+//TODO
+
+    public Set<String> getTopicNames(String topicFromMsg) throws Exception {
+        Set<String> result = new HashSet<>();
+        if (StringUtils.containsAny(topicFromMsg, "+", "#")) {
+            throw new Exception("无效的主题名：" + topicFromMsg + ",因为它包含了通配符");
+        }
+        String[] topiic = topicFromMsg.split("/");
+        // 根据主题过滤器返回合理的订阅channel
+
+
+
+        return result;
     }
 }

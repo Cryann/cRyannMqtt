@@ -25,7 +25,6 @@ import java.util.List;
 @Service("mqttSubject")
 public class MqttSubjectImpl implements MqttSubject {
 
-
     @Autowired
     AccessorRepository accessorRepository;
     @Autowired
@@ -37,8 +36,8 @@ public class MqttSubjectImpl implements MqttSubject {
     public boolean addSubject(Channel ctx, MqttSubscribeMessage msg) {
         List<MqttTopicSubscription> list = msg.payload().topicSubscriptions();
         list.stream().forEach(topic -> {
-            Topic t = topicRepository.findByTopicFilter(topic.topicName()).orElse(new Topic());
-            t.setTopicFilter(topic.topicName());
+            Topic t = topicRepository.findByTopicName(topic.topicName()).orElse(new Topic());
+            t.setTopicName(topic.topicName());
             Accessor accessor = accessorRepository.findByChannelId(ctx.id().asShortText());
             t.getAccessors().add(accessor);
             topicRepository.saveAndFlush(t);
@@ -51,7 +50,7 @@ public class MqttSubjectImpl implements MqttSubject {
         List<String> list = msg.payload().topics();
         log.info(Arrays.toString(list.toArray()));
         list.stream().forEach(topic -> {
-            Topic t = topicRepository.findByTopicFilter(topic).orElse(new Topic());
+            Topic t = topicRepository.findByTopicName(topic).orElse(new Topic());
             Accessor accessor = accessorRepository.findByChannelId(ctx.id().asShortText());
             t.getAccessors().remove(accessor);
             topicRepository.saveAndFlush(t);
@@ -90,7 +89,7 @@ public class MqttSubjectImpl implements MqttSubject {
     public boolean pubAck(Channel ctx, MqttPublishMessage message) {
         MqttFixedHeader fixedHeader = new MqttFixedHeader(MqttMessageType.PUBACK, false, MqttQoS.AT_LEAST_ONCE, false, 2);
         MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(message.variableHeader().packetId());
-        MqttMessage mqttMessage = MqttMessageFactory.newMessage(fixedHeader,variableHeader,null);
+        MqttMessage mqttMessage = MqttMessageFactory.newMessage(fixedHeader, variableHeader, null);
         ctx.writeAndFlush(mqttMessage);
         return true;
     }

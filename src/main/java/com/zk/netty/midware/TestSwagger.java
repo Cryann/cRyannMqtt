@@ -32,7 +32,7 @@ public class TestSwagger {
     public Object install(@RequestParam String msg) {
 
 //        Matcher regex = r.matcher()
-        return accessorRepository.findByTopicFilter("");
+        return accessorRepository.findByTopicName("");
 //        return "";
     }
 }

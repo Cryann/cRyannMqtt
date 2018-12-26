@@ -23,7 +23,7 @@ public class ProcessSelector {
     public BasicProcess getProvess(MqttFixedHeader fixedHeader) {
         if (processMap != null && fixedHeader != null) {
             String processName = SelectorMapper.getProcessName(fixedHeader.messageType());
-            log.info("GET Process :[{}]", processName);
+            log.debug("GET Process :[{}]", processName);
             return processMap.get(processName);
         }
         return null;
