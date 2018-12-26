@@ -1,6 +1,6 @@
 package com.zk.netty.midware.repository;
 
-import com.zk.netty.midware.modle.Message;
+import com.zk.netty.midware.modle.MqttSendMessage;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
@@ -8,5 +8,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * @date 2018/12/6 0006 17:22
  * @description:
  */
-public interface MessageRepository extends JpaRepository<Message, String> {
+public interface MessageRepository extends JpaRepository<MqttSendMessage, String> {
 }

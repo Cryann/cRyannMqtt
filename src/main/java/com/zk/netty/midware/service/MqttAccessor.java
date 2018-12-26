@@ -1,9 +1,9 @@
 package com.zk.netty.midware.service;
 
 import com.zk.netty.midware.modle.Accessor;
+import com.zk.netty.midware.modle.MqttSendMessage;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.mqtt.MqttConnectMessage;
-import io.netty.handler.codec.mqtt.MqttPublishMessage;
 
 import java.util.List;
 
@@ -15,7 +15,7 @@ import java.util.List;
  */
 public interface MqttAccessor {
 
-    boolean sendMsg(String topicFilter, MqttPublishMessage mqttMessage);
+    boolean sendMsg(MqttSendMessage mqttMessage);
 
     boolean addAccessor(Channel channel, MqttConnectMessage message);
 

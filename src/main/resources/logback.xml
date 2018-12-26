@@ -13,7 +13,7 @@
         </rollingPolicy>
         <append>true</append>
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%-5level{10}[%10.10thread{9}]%-40.40logger{39}|-Line:%-3L:%msg%n
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%-5level{10}[%10.10thread{9}]%-40.40logger{39}|%-20.20M{19}|-Line:%-3L:%msg%n
             </pattern>
             <charset>utf-8</charset>
         </encoder>
@@ -33,7 +33,7 @@
         </rollingPolicy>
         <append>true</append>
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%-5level{10}[%10.10thread{9}]%-40.40logger{39}|-Line:%-3L:%msg%n
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%-5level{10}[%10.10thread{9}]%-40.40logger{39}|%-20.20M{19}|-Line:%-3L:%msg%n
             </pattern>
             <charset>UTF-8</charset>
         </encoder>
@@ -47,7 +47,7 @@
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
         <!--encoder 默认配置为PatternLayoutEncoder-->
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%highlight(%-5level{10})[%boldYellow(%10.10thread{9})]%gray(%-50.50logger{49})|-Line:%boldYellow(%-3L):%msg%n </pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%highlight(%-5level{10})[%boldYellow(%10.10thread{9})]%gray(%-50.50logger{49})|%-20.20M{19}|-Line:%boldYellow(%-3L):%msg%n </pattern>
             <charset>UTF-8</charset>
         </encoder>
         <filter class="ch.qos.logback.classic.filter.ThresholdFilter">

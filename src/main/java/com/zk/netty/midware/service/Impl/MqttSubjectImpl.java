@@ -1,17 +1,14 @@
 package com.zk.netty.midware.service.Impl;
 
 import com.zk.netty.midware.modle.Accessor;
+import com.zk.netty.midware.modle.MqttSendMessage;
 import com.zk.netty.midware.modle.Topic;
 import com.zk.netty.midware.repository.AccessorRepository;
 import com.zk.netty.midware.repository.TopicRepository;
 import com.zk.netty.midware.service.MqttAccessor;
 import com.zk.netty.midware.service.MqttSubject;
-import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
-import io.netty.handler.codec.mqtt.MqttPublishMessage;
-import io.netty.handler.codec.mqtt.MqttSubscribeMessage;
-import io.netty.handler.codec.mqtt.MqttTopicSubscription;
-import io.netty.handler.codec.mqtt.MqttUnsubscribeMessage;
+import io.netty.handler.codec.mqtt.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,7 +39,7 @@ public class MqttSubjectImpl implements MqttSubject {
         list.stream().forEach(topic -> {
             Topic t = topicRepository.findByTopicFilter(topic.topicName()).orElse(new Topic());
             t.setTopicFilter(topic.topicName());
-            Accessor accessor = accessorRepository.findByChannelId(ctx.id().asLongText());
+            Accessor accessor = accessorRepository.findByChannelId(ctx.id().asShortText());
             t.getAccessors().add(accessor);
             topicRepository.saveAndFlush(t);
         });
@@ -52,10 +49,10 @@ public class MqttSubjectImpl implements MqttSubject {
     @Override
     public boolean delSubject(Channel ctx, MqttUnsubscribeMessage msg) {
         List<String> list = msg.payload().topics();
-        log.error(Arrays.toString(list.toArray()));
+        log.info(Arrays.toString(list.toArray()));
         list.stream().forEach(topic -> {
             Topic t = topicRepository.findByTopicFilter(topic).orElse(new Topic());
-            Accessor accessor = accessorRepository.findByChannelId(ctx.id().asLongText());
+            Accessor accessor = accessorRepository.findByChannelId(ctx.id().asShortText());
             t.getAccessors().remove(accessor);
             topicRepository.saveAndFlush(t);
         });
@@ -73,7 +70,39 @@ public class MqttSubjectImpl implements MqttSubject {
     }
 
     @Override
-    public boolean publicSub(MqttPublishMessage mqttMessage) {
-        return mqttAccessor.sendMsg(mqttMessage.variableHeader().topicName(), mqttMessage);
+    public boolean publicSub(Object mqttMessage) {
+        if (mqttMessage instanceof MqttSendMessage) {
+            mqttAccessor.sendMsg((MqttSendMessage) mqttMessage);
+            return true;
+        }
+        if (mqttMessage instanceof MqttPublishMessage) {
+            MqttPublishMessage msg = (MqttPublishMessage) mqttMessage;
+            List<Channel> channels = mqttAccessor.getAccessor(msg.variableHeader().topicName());
+            for (Channel channel : channels) {
+                channel.writeAndFlush(msg.retain());
+            }
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean pubAck(Channel ctx, MqttPublishMessage message) {
+        MqttFixedHeader fixedHeader = new MqttFixedHeader(MqttMessageType.PUBACK, false, MqttQoS.AT_LEAST_ONCE, false, 2);
+        MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(message.variableHeader().packetId());
+        MqttMessage mqttMessage = MqttMessageFactory.newMessage(fixedHeader,variableHeader,null);
+        ctx.writeAndFlush(mqttMessage);
+        return true;
+    }
+
+    @Override
+    public boolean pubrec(Channel ctx, MqttPublishMessage message) {
+
+        MqttFixedHeader fixedHeader = new MqttFixedHeader(MqttMessageType.PUBREC, false, MqttQoS.AT_MOST_ONCE, false, 2);
+        MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(message.variableHeader().packetId());
+        MqttMessage msg = MqttMessageFactory.newMessage(fixedHeader, variableHeader, null);
+        log.info("SENT:[{}]", msg);
+        ctx.writeAndFlush(msg);
+        return false;
     }
 }

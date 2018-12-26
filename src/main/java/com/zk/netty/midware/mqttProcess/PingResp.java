@@ -1,5 +1,7 @@
 package com.zk.netty.midware.mqttProcess;
 
+import com.zk.netty.midware.modle.MqttMessageStore;
+import com.zk.netty.midware.modle.MqttSendMessage;
 import com.zk.netty.midware.modle.mqtt.Message.MqttPingRes;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.mqtt.MqttFixedHeader;
@@ -7,6 +9,10 @@ import io.netty.handler.codec.mqtt.MqttMessage;
 import io.netty.handler.codec.mqtt.MqttMessageType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Queue;
 
 /**
  * @author cRyann
@@ -23,7 +29,12 @@ public class PingResp implements BasicProcess<MqttMessage> {
         MqttFixedHeader mqttFixedHeader = new MqttFixedHeader(MqttMessageType.PINGRESP, false, msg.fixedHeader().qosLevel(), false, 0);
 
         MqttPingRes mqttPingRes = new MqttPingRes(mqttFixedHeader);
-
+        Map<String, Queue<MqttSendMessage>> map = MqttMessageStore.instance().getMap();
+        Iterator<Map.Entry<String, Queue<MqttSendMessage>>> client = map.entrySet().iterator();
+        while (client.hasNext()) {
+            Map.Entry<String, Queue<MqttSendMessage>> entry = client.next();
+            log.error("Key:[{}] Size:[{}]", entry.getKey(), entry.getValue().size());
+        }
         ctx.writeAndFlush(mqttPingRes);
     }
 }

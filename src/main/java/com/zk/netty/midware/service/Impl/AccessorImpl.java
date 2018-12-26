@@ -1,12 +1,14 @@
 package com.zk.netty.midware.service.Impl;
 
 import com.zk.netty.midware.modle.Accessor;
-import com.zk.netty.midware.modle.ChannelPool;
+import com.zk.netty.midware.modle.AccessorStore;
+import com.zk.netty.midware.modle.MqttSendMessage;
 import com.zk.netty.midware.repository.AccessorRepository;
 import com.zk.netty.midware.repository.TopicRepository;
 import com.zk.netty.midware.service.MqttAccessor;
-import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
+import io.netty.channel.pool.ChannelPool;
 import io.netty.handler.codec.mqtt.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,25 +32,21 @@ public class AccessorImpl implements MqttAccessor {
     TopicRepository topicRepository;
 
     @Override
-    public boolean sendMsg(String topicFilter, MqttPublishMessage mqttMessage) {
-        List<Channel> channels = getAccessor(topicFilter);
-        for (Channel channel : channels){
-            int remainLen = mqttMessage.fixedHeader().remainingLength();
-//            MqttFixedHeader fixedHeader = new MqttFixedHeader(MqttMessageType.PUBLISH,false,MqttQoS.AT_LEAST_ONCE,false,remainLen);
-//            MqttPublishVariableHeader variableHeader = new MqttPublishVariableHeader(topicFilter,mqttMessage.) ;
-//            ByteBuf payload = mqttMessage.payload();
-//            MqttPublishMessage mqttPublishMessage = new MqttPublishMessage(fixedHeader,variableHeader,payload);
-            ByteBuf byteBuf = mqttMessage.content();
-            byteBuf.retain();
-            channel.writeAndFlush(mqttMessage);
-        }
-//        channels.stream().forEach(c -> c.writeAndFlush(mqttMessage));
+    public boolean sendMsg(MqttSendMessage msg) {
+        Channel channel = msg.getChannel();
+        MqttPublishMessage message = (MqttPublishMessage) MqttMessageFactory.newMessage(
+                new MqttFixedHeader(msg.getMessageType(), msg.isDup(), msg.getQos(), msg.isRetain(), msg.getRemainingLength()),
+                new MqttPublishVariableHeader(msg.getTopic(), msg.getMessageId()),
+                Unpooled.buffer().writeBytes(msg.getByteBuf())
+        );
+        log.error(message.toString());
+        channel.writeAndFlush(message.retain());
         return true;
     }
 
     @Override
     public boolean addAccessor(Channel channel, MqttConnectMessage message) {
-        String id = channel.id().asLongText();
+        String id = channel.id().asShortText();
         Accessor accessor = accessorRepository.findByChannelId(id);
         if (accessor == null) {
             accessor = new Accessor();
@@ -56,8 +54,9 @@ public class AccessorImpl implements MqttAccessor {
             accessor.setAccessorName(message.payload().userName());
             accessor.setAccessorIp(channel.remoteAddress().toString());
             accessor.setActiveTime(System.currentTimeMillis());
+            accessor.setChannel(channel);
             accessorRepository.save(accessor);
-            ChannelPool.instance().addContext(channel);
+            AccessorStore.instance().addContext(accessor);
             return true;
         }
         return false;
@@ -65,11 +64,11 @@ public class AccessorImpl implements MqttAccessor {
 
     @Override
     public boolean delAccessor(Channel channel) {
-        String id = channel.id().asLongText();
+        String id = channel.id().asShortText();
         Accessor accessor = accessorRepository.findByChannelId(id);
         if (accessor != null) {
             accessorRepository.delete(accessor);
-            ChannelPool.instance().delContext(channel);
+            AccessorStore.instance().delContext(accessor);
             return true;
         }
         return false;
@@ -83,10 +82,12 @@ public class AccessorImpl implements MqttAccessor {
     @Override
     public List<Channel> getAccessor(String topicFilter) {
         List<Channel> channels = new ArrayList<>();
-        Set<Accessor> accessors = topicRepository.findByTopicFilter(topicFilter).get().getAccessors();
-        accessors.stream().forEach(a -> {
-            a.setChannel(ChannelPool.instance().getContext(a.getChannelId()));
-            channels.add(ChannelPool.instance().getContext(a.getChannelId()));
+        topicRepository.findByTopicFilter(topicFilter).ifPresent(o -> {
+            Set<Accessor> accessors = o.getAccessors();
+            accessors.stream().forEach(a -> {
+                a.setChannel(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
+                channels.add(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
+            });
         });
         //TODO 根据topic 获取Acc
         // 根据Access 获取Channel

@@ -27,6 +27,6 @@ public class UnSubScribe implements BasicProcess<MqttUnsubscribeMessage> {
         MqttFixedHeader fixedHeader = new MqttFixedHeader(MqttMessageType.UNSUBACK, false, msg.fixedHeader().qosLevel(), false, 0);
         MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(msg.variableHeader().messageId());
         MqttUnsubAckMessage unsubAckMessage = new MqttUnsubAckMessage(fixedHeader, variableHeader);
-        ctx.writeAndFlush(unsubAckMessage);
+        mqttSubject.publicSub(unsubAckMessage);
     }
 }

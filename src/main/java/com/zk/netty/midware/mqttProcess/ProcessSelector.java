@@ -21,8 +21,6 @@ public class ProcessSelector {
     Map<String, BasicProcess> processMap;
 
     public BasicProcess getProvess(MqttFixedHeader fixedHeader) {
-//        String processName = SelectorMapper.getProcessName(mqttMessage.fixedHeader().messageType());
-//        MqttFixedHeader fixedHeader = mqttMessage.fixedHeader();
         if (processMap != null && fixedHeader != null) {
             String processName = SelectorMapper.getProcessName(fixedHeader.messageType());
             log.info("GET Process :[{}]", processName);
@@ -34,18 +32,18 @@ public class ProcessSelector {
 
     public enum SelectorMapper {
         CONNECT(MqttMessageType.CONNECT, "processConnect"),
-        CONNACK(MqttMessageType.CONNACK, "processConnect"),
+        CONNACK(MqttMessageType.CONNACK, null),
         PUBLISH(MqttMessageType.PUBLISH, "processPublish"),
-        PUBACK(MqttMessageType.PUBACK, null),
-        PUBREC(MqttMessageType.PUBREC, "processConnect"),
-        PUBREL(MqttMessageType.PUBREL, "processConnect"),
-        PUBCOMP(MqttMessageType.PUBCOMP, "processConnect"),
+        PUBACK(MqttMessageType.PUBACK, "processPuback"),
+        PUBREC(MqttMessageType.PUBREC, "processPubrec"),
+        PUBREL(MqttMessageType.PUBREL, "processPubrel"),
+        PUBCOMP(MqttMessageType.PUBCOMP, "processPubcomp"),
         SUBSCRIBE(MqttMessageType.SUBSCRIBE, "processSubScribe"),
         SUBACK(MqttMessageType.SUBACK, null),
         UNSUBSCRIBE(MqttMessageType.UNSUBSCRIBE, "processUnSubScribe"),
-        UNSUBACK(MqttMessageType.UNSUBACK, "processConnect"),
+        UNSUBACK(MqttMessageType.UNSUBACK, null),
         PINGREQ(MqttMessageType.PINGREQ, "processPingReq"),
-        PINGRESP(MqttMessageType.PINGRESP, "processConnect"),
+        PINGRESP(MqttMessageType.PINGRESP, null),
         DISCONNECT(MqttMessageType.DISCONNECT, "processDisConnect");
 
         MqttMessageType messageType;

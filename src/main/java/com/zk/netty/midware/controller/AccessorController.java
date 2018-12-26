@@ -33,7 +33,7 @@ public class AccessorController implements RegisteredClient<Channel>, SubscribeT
     public String registered(Channel channel) {
         //TODO add H2 DB
         //TODO add Pool
-        String id = channel.id().asLongText();
+        String id = channel.id().asShortText();
 //        Accessor accessor = accessorRepository.findByChannelId(id);
 //        if (accessor == null) {
 //            accessor = new Accessor();
@@ -47,7 +47,7 @@ public class AccessorController implements RegisteredClient<Channel>, SubscribeT
 
     @Override
     public String unRegistered(Channel channel) {
-        String id = channel.id().asLongText();
+        String id = channel.id().asShortText();
 //        Accessor accessor = accessorRepository.findByChannelId(id);
 //        if (accessor != null) {
 //            accessorRepository.delete(accessor);

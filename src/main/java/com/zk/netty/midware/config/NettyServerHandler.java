@@ -1,6 +1,5 @@
 package com.zk.netty.midware.config;
 
-import com.zk.netty.midware.mqttProcess.BasicProcess;
 import com.zk.netty.midware.mqttProcess.ProcessSelector;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -49,11 +48,10 @@ public class NettyServerHandler extends SimpleChannelInboundHandler {
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) throws Exception {
         log.info("server Rec msg:[{}]", msg);
         MqttFixedHeader fixedHeader = ((MqttMessage) msg).fixedHeader();
-        if (fixedHeader == null) {
-            return;
-        } else {
-            BasicProcess process = processSelector.getProvess(fixedHeader);
-            Optional.of(process).ifPresent(t -> t.process(ctx.channel(), msg));
-        }
+        Optional.ofNullable(fixedHeader).ifPresent(fix ->
+                Optional.ofNullable(
+                        processSelector.getProvess(fix)).ifPresent(basicProcess -> basicProcess.process(ctx.channel(), msg)
+                )
+        );
     }
 }
