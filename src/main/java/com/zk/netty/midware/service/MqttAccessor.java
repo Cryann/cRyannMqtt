@@ -25,4 +25,6 @@ public interface MqttAccessor {
 
     List<Channel> getAccessor(String topicName);
 
+    List<Accessor> getTopicNames(String topicFromMsg);
+
 }

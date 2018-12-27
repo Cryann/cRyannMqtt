@@ -10,6 +10,7 @@ import com.zk.netty.midware.service.MqttSubject;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.mqtt.*;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -39,6 +40,7 @@ public class MqttSubjectImpl implements MqttSubject {
             Topic t = topicRepository.findByTopicName(topic.topicName()).orElse(new Topic());
             t.setTopicName(topic.topicName());
             Accessor accessor = accessorRepository.findByChannelId(ctx.id().asShortText());
+            accessor.setTopicName(StringUtils.isNoneBlank(accessor.getTopicName()) ? accessor.getTopicName() + "," + topic.topicName() : topic.topicName());
             t.getAccessors().add(accessor);
             topicRepository.saveAndFlush(t);
         });

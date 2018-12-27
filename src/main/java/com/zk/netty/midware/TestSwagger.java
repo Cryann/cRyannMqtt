@@ -1,7 +1,9 @@
 package com.zk.netty.midware;
 
-import com.zk.netty.midware.repository.AccessorRepository;
+import com.zk.netty.midware.modle.Topic;
 import com.zk.netty.midware.repository.MessageRepository;
+import com.zk.netty.midware.repository.TopicRepository;
+import com.zk.netty.midware.service.Impl.AccessorImpl;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -10,6 +12,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * @author cRyann
@@ -25,14 +29,58 @@ public class TestSwagger {
     @Autowired
     MessageRepository messageRepository;
     @Autowired
-    AccessorRepository accessorRepository;
+    TopicRepository topicRepository;
+    @Autowired
+    AccessorImpl mqttAccessor;
 
     @ApiOperation(value = "install")
     @PostMapping(value = "install")
-    public Object install(@RequestParam String msg) {
+    public Object install(@RequestParam String msg, @RequestParam String topic) throws Exception {
 
 //        Matcher regex = r.matcher()
-        return accessorRepository.findByTopicName("");
+        List<Topic> topicList = topicRepository.findTopicByRegex(msg);
+        System.out.println();
+        return mqttAccessor.getTopicNames(topic);
 //        return "";
     }
+
+//    public List<Accessor> getTopicNames(String topicFromMsg) throws Exception {
+//            List<Accessor> result = new ArrayList<>();
+//            if (StringUtils.containsAny(topicFromMsg, "+", "#")) {
+//                throw new Exception("无效的主题名：" + topicFromMsg + ",因为它包含了通配符");
+//            }
+//            List<Topic> topicList = topicRepository.findAll();
+//            topicList.stream().forEach(t -> {
+//                String regex = StringUtils.replace(t.getTopicName(), "+", ".");
+//                regex = StringUtils.replace(regex, "#", ".*");
+//                boolean isMatch = Pattern.matches(regex, topicFromMsg);
+//                System.out.println("字符串中 " + regex + "<><><>" + isMatch);
+//                if (isMatch) {
+//                    result.addAll(t.getAccessors());
+//                }
+//            });
+////        for (String ss : topic) {
+////            String ssss = s + "/+";
+////            String regex = "^" + s + "/" + ss + "|" + s + "/\\+";
+////            s = s + "/" + ss;
+////            String finalS = s;
+////
+////            System.err.println(regex);
+////            List<Topic> topicList = topicRepository.findTopicByRegex(regex);
+////
+////            System.out.println(finalS);
+////            topicList.stream().forEach(t -> {
+////                String topicName = t.getTopicName();
+////                String s1 = StringUtils.remove(topicName, finalS);
+////                String s2 = StringUtils.remove(topicName, ssss);
+////                System.err.println(topicName + "<><>" + s1 + "-----" + s2);
+////                if (s1.equals("/#") || StringUtils.isBlank(s1) || StringUtils.isBlank(s2)) {
+////                    result.addAll(t.getAccessors());
+////                    System.out.println(result.size());
+////                }
+////            });
+////        }
+//
+//        return result;
+//    }
 }

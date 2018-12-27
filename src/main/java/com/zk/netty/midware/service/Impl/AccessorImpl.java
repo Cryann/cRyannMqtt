@@ -3,6 +3,7 @@ package com.zk.netty.midware.service.Impl;
 import com.zk.netty.midware.modle.Accessor;
 import com.zk.netty.midware.modle.AccessorStore;
 import com.zk.netty.midware.modle.MqttSendMessage;
+import com.zk.netty.midware.modle.Topic;
 import com.zk.netty.midware.repository.AccessorRepository;
 import com.zk.netty.midware.repository.TopicRepository;
 import com.zk.netty.midware.service.MqttAccessor;
@@ -15,9 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * @author cRyann
@@ -80,31 +80,39 @@ public class AccessorImpl implements MqttAccessor {
     }
 
     @Override
-    public List<Channel> getAccessor(String topicFilter) {
+    public List<Channel> getAccessor(String topicFilter){
         List<Channel> channels = new ArrayList<>();
         // TODO 根据Access 获取Channel
-        topicRepository.findByTopicName(topicFilter).ifPresent(o -> {
-            Set<Accessor> accessors = o.getAccessors();
-            accessors.stream().forEach(a -> {
-                a.setChannel(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
-                channels.add(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
-            });
+        getTopicNames(topicFilter).forEach(a -> {
+            a.setChannel(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
+            channels.add(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
         });
-
         return channels;
     }
-//TODO
 
-    public Set<String> getTopicNames(String topicFromMsg) throws Exception {
-        Set<String> result = new HashSet<>();
+    @Override
+    public List<Accessor> getTopicNames(String topicFromMsg){
+        List<Accessor> result = new ArrayList<>();
         if (StringUtils.containsAny(topicFromMsg, "+", "#")) {
-            throw new Exception("无效的主题名：" + topicFromMsg + ",因为它包含了通配符");
+            try {
+                throw new Exception("无效的主题名：" + topicFromMsg + ",因为它包含了通配符");
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
-        String[] topiic = topicFromMsg.split("/");
-        // 根据主题过滤器返回合理的订阅channel
-
-
-
+        List<Topic> topicList = topicRepository.findAll();
+        topicList.stream().forEach(t -> {
+            if(StringUtils.isNotBlank(t.getTopicName())){
+                String regex = StringUtils.replace(t.getTopicName(), "+", ".");
+                regex = StringUtils.replace(regex, "#", ".*");
+                boolean isMatch = Pattern.matches(regex, topicFromMsg);
+                System.out.println("字符串中 " + regex + "<><><>" + isMatch);
+                if (isMatch) {
+                    result.addAll(t.getAccessors());
+                }
+            }
+        });
         return result;
     }
+
 }

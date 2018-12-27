@@ -1,5 +1,12 @@
 package com.zk.netty.midware;
 
+import org.apache.commons.lang3.StringUtils;
+
+import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+
 /**
  * @author cRyann
  * @date 2018/12/11 0011 15:17
@@ -7,14 +14,25 @@ package com.zk.netty.midware;
  */
 public class cRyann {
     final static char[] HEX_ARRAY = "0123456789ABCDEF".toCharArray();
-    public static void main(String[] args) {
-        byte[] bytes = {60, 49, 48, 49, 44, 65, 44, 110, 111, 49, 48, 48, 49, 44, 48, 49, 56, 48, 49, 48, 44, 50, 48, 49, 56, 49, 50, 49, 49, 48, 56, 52, 57, 53, 57, 52, 49, 48, 44, 52, 51, 49, 48, 48, 52, 56, 53, 44, 49, 52, 51, 53, 44, 49, 48, 50, 56, 44, 50, 46, 48, 44, 51, 44, 49, 46, 48, 44, 91, 0, 0, -6, 0, 1, 0, -6, 0, -112, 1, 0, 0, -112, 1, 88, 2, 5, 0, 93, 62};
-        System.out.println(new String(bytes));
-        String ss = "aa";
-        System.out.println(bytes2string(ss.getBytes()));
-        System.out.println();
-    }
 
+    public static void main(String[] args) throws ParseException {
+        List<String> list1 = new ArrayList<>();
+        list1.add("/1/2/3/4/5");
+        list1.add("/1/+/3/4/5");
+        list1.add("/1/#");
+        list1.add("/1/2/+/+/5");
+        list1.add("/1/2/3/#");
+        String topic = "/1/2/3/4/5";
+        list1.stream().forEach(t -> {
+            String regex = StringUtils.replace(t,"+",".");
+            regex = StringUtils.replace(regex,"#",".*");
+            boolean isMatch = Pattern.matches(regex, topic);
+            System.out.println("字符串中 "+regex+"<><><>" + isMatch);
+
+        });
+
+
+    }
 
 
     public static String bytes2string(byte[] src) {
@@ -40,5 +58,51 @@ public class cRyann {
             d[i] = (byte) ((byte) "0123456789ABCDEF".indexOf(hexChars[pos]) << 4 | (byte) "0123456789ABCDEF".indexOf(hexChars[pos + 1]));
         }
         return d;
+    }
+
+    public static List<Token> parseTopic(String topic) throws ParseException {
+        List<Token> res = new ArrayList<>();
+        String[] splitted = topic.split("/");
+
+        if (splitted.length == 0) {
+            res.add(Token.EMPTY);
+        }
+
+        if (topic.endsWith("/")) {
+            // Add a fictious space
+            String[] newSplitted = new String[splitted.length + 1];
+            System.arraycopy(splitted, 0, newSplitted, 0, splitted.length);
+            newSplitted[splitted.length] = "";
+            splitted = newSplitted;
+        }
+
+        for (int i = 0; i < splitted.length; i++) {
+            String s = splitted[i];
+            if (s.isEmpty()) {
+                // if (i != 0) {
+                // throw new ParseException("Bad format of topic, expetec topic name between
+                // separators", i);
+                // }
+                res.add(Token.EMPTY);
+            } else if (s.equals("#")) {
+                // check that multi is the last symbol
+                if (i != splitted.length - 1) {
+                    throw new ParseException(
+                            "Bad format of topic, the multi symbol (#) has to be the last one after a separator",
+                            i);
+                }
+                res.add(Token.MULTI);
+            } else if (s.contains("#")) {
+                throw new ParseException("Bad format of topic, invalid subtopic name: " + s, i);
+            } else if (s.equals("+")) {
+                res.add(Token.SINGLE);
+            } else if (s.contains("+")) {
+                throw new ParseException("Bad format of topic, invalid subtopic name: " + s, i);
+            } else {
+                res.add(new Token(s));
+            }
+        }
+
+        return res;
     }
 }
