@@ -16,10 +16,6 @@ public interface MqttSubject {
 
     boolean delSubject(Channel ctx, MqttUnsubscribeMessage msg);
 
-    boolean addObserver(MqttAccessor accessor);
-
-    boolean delObserver(MqttAccessor accessor);
-
     boolean publicSub(Object mqttMessage);
 
     boolean pubAck(Channel ctx, MqttPublishMessage message);

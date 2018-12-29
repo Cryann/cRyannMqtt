@@ -1,5 +1,7 @@
 package com.zk.netty.midware.mqttProcess;
 
+import com.zk.netty.midware.exception.ExceptionAnn;
+import com.zk.netty.midware.exception.MqttException;
 import com.zk.netty.midware.service.MqttSubject;
 import com.zk.netty.midware.service.MsgStoreService;
 import io.netty.channel.Channel;
@@ -22,20 +24,19 @@ public class Publish implements BasicProcess<MqttPublishMessage> {
     MsgStoreService msgStoreService;
 
     @Override
-    public void process(Channel ctx, MqttPublishMessage message) {
-        //TODO 协议外/异常检测
+    public void process(Channel ctx, MqttPublishMessage message) throws MqttException {
+
         switch (message.fixedHeader().qosLevel()) {
             case AT_MOST_ONCE:
-                // Qos = 0
                 mqttSubject.publicSub(message);
                 break;
             case AT_LEAST_ONCE:
-                // Qos=1
                 //保存
                 msgStoreService.storeMsg(ctx, message);
                 //发送
                 mqttSubject.publicSub(message);
-                //应答 另类处理
+                //应答
+                mqttSubject.pubAck(ctx,message);
                 break;
             case EXACTLY_ONCE:
                 // Qos=2

@@ -106,7 +106,7 @@ public class AccessorImpl implements MqttAccessor {
                 String regex = StringUtils.replace(t.getTopicName(), "+", ".");
                 regex = StringUtils.replace(regex, "#", ".*");
                 boolean isMatch = Pattern.matches(regex, topicFromMsg);
-                System.out.println("字符串中 " + regex + "<><><>" + isMatch);
+//                System.out.println("字符串中 " + regex + "<><><>" + isMatch);
                 if (isMatch) {
                     result.addAll(t.getAccessors());
                 }

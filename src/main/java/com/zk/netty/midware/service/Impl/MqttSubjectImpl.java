@@ -1,5 +1,6 @@
 package com.zk.netty.midware.service.Impl;
 
+import com.zk.netty.midware.exception.ExceptionAnn;
 import com.zk.netty.midware.modle.Accessor;
 import com.zk.netty.midware.modle.MqttSendMessage;
 import com.zk.netty.midware.modle.Topic;
@@ -10,9 +11,9 @@ import com.zk.netty.midware.service.MqttSubject;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.mqtt.*;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
@@ -24,6 +25,7 @@ import java.util.List;
  */
 @Slf4j
 @Service("mqttSubject")
+@Transactional
 public class MqttSubjectImpl implements MqttSubject {
 
     @Autowired
@@ -40,7 +42,8 @@ public class MqttSubjectImpl implements MqttSubject {
             Topic t = topicRepository.findByTopicName(topic.topicName()).orElse(new Topic());
             t.setTopicName(topic.topicName());
             Accessor accessor = accessorRepository.findByChannelId(ctx.id().asShortText());
-            accessor.setTopicName(StringUtils.isNoneBlank(accessor.getTopicName()) ? accessor.getTopicName() + "," + topic.topicName() : topic.topicName());
+            accessor.getTopicName().add(topic.topicName());
+            accessorRepository.saveAndFlush(accessor);
             t.getAccessors().add(accessor);
             topicRepository.saveAndFlush(t);
         });
@@ -54,20 +57,12 @@ public class MqttSubjectImpl implements MqttSubject {
         list.stream().forEach(topic -> {
             Topic t = topicRepository.findByTopicName(topic).orElse(new Topic());
             Accessor accessor = accessorRepository.findByChannelId(ctx.id().asShortText());
+            accessor.getTopicName().remove(topic);
+            accessorRepository.saveAndFlush(accessor);
             t.getAccessors().remove(accessor);
             topicRepository.saveAndFlush(t);
         });
         return true;
-    }
-
-    @Override
-    public boolean addObserver(MqttAccessor accessor) {
-        return false;
-    }
-
-    @Override
-    public boolean delObserver(MqttAccessor accessor) {
-        return false;
     }
 
     @Override

@@ -1,10 +1,10 @@
 package com.zk.netty.midware.mqttProcess;
 
+import com.zk.netty.midware.exception.MqttException;
 import com.zk.netty.midware.service.Impl.MqttSubjectImpl;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.mqtt.*;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -33,9 +33,6 @@ public class SubScribe implements BasicProcess<MqttSubscribeMessage> {
         MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(msg.variableHeader().messageId());
 
         int[] integers = list.stream().mapToInt(sub -> sub.qualityOfService().value()).toArray();
-//        for (MqttTopicSubscription subscription : list) {
-//            payload.grantedQoSLevels().add(subscription.qualityOfService().value());
-//        }
         MqttSubAckPayload payload = new MqttSubAckPayload(integers);
         MqttSubAckMessage ackMessage = new MqttSubAckMessage(fixedHeader, variableHeader, payload);
         ctx.writeAndFlush(ackMessage);

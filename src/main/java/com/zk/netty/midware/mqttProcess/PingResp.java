@@ -33,7 +33,7 @@ public class PingResp implements BasicProcess<MqttMessage> {
         Iterator<Map.Entry<String, Queue<MqttSendMessage>>> client = map.entrySet().iterator();
         while (client.hasNext()) {
             Map.Entry<String, Queue<MqttSendMessage>> entry = client.next();
-            log.error("Key:[{}] Size:[{}]", entry.getKey(), entry.getValue().size());
+//            log.error("Key:[{}] Size:[{}]", entry.getKey(), entry.getValue().size());
         }
         ctx.writeAndFlush(mqttPingRes);
     }

@@ -1,6 +1,7 @@
 package com.zk.netty.midware.config;
 
 import com.zk.netty.midware.mqttProcess.ProcessSelector;
+import com.zk.netty.midware.mqttProcess.mqttMsgHandler.MqttMsgCheckHandler;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
@@ -34,6 +35,7 @@ public class NettyServerHandler extends SimpleChannelInboundHandler {
 
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+        log.error(cause.getMessage());
         cause.printStackTrace();
         ctx.close();
     }
@@ -47,6 +49,10 @@ public class NettyServerHandler extends SimpleChannelInboundHandler {
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) throws Exception {
         log.info("server Rec msg:[{}]", msg);
+        if(msg == null){
+            return;
+        }
+        MqttMsgCheckHandler.mqttHandler().handleMessage((MqttMessage) msg);
         MqttFixedHeader fixedHeader = ((MqttMessage) msg).fixedHeader();
         Optional.ofNullable(fixedHeader).ifPresent(fix ->
                 Optional.ofNullable(

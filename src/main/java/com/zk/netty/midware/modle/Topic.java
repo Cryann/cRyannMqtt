@@ -5,7 +5,6 @@ import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -23,12 +22,14 @@ public class Topic {
     private String topicName;
     private String permission;
 
-    /**子*/
-    @OneToMany(cascade=CascadeType.ALL,fetch=FetchType.EAGER)
-    @JoinColumn(name="son_id")
+    /**
+     * 子
+     */
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JoinColumn(name = "son_id")
     private Set<Topic> children = new HashSet<>();
 
-    @ManyToMany(cascade={CascadeType.REFRESH, CascadeType.MERGE}, fetch= FetchType.EAGER)
+    @ManyToMany(cascade = {CascadeType.REFRESH, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private Set<Accessor> accessors = new HashSet<>();
 
 }

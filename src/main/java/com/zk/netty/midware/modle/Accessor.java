@@ -4,11 +4,10 @@ import io.netty.channel.Channel;
 import lombok.Data;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Transient;
+import javax.persistence.*;
+import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentSkipListSet;
 
 /**
  * @author cRyann
@@ -32,7 +31,8 @@ public class Accessor {
 
     protected Long activeTime;
 
-    protected String topicName;
+    @ElementCollection(fetch = FetchType.EAGER)
+    protected Set<String> topicName ;
 
     @Transient
     protected Channel channel;
