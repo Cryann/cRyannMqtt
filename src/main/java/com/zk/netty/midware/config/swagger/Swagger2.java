@@ -30,8 +30,8 @@ public class Swagger2 {
 
     private ApiInfo apiInfo() {
         return new ApiInfoBuilder()
-                .title("众凯-云充电中间件调试工具")
-                .description("众凯-云充电中间件调试工具")
+                .title("众凯-Mqtt服务器调试工具")
+                .description("众凯-Mqtt服务器调试工具")
 //                .termsOfServiceUrl("http://blog.csdn.net/saytime")
                 .version("1.0")
                 .build();

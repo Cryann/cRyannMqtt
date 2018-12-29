@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -17,28 +16,31 @@ import java.util.stream.Stream;
  * @description:
  */
 @Component
-@Order(1)
+@Order(0)
 public class MqttMsgCheckHandler implements CommandLineRunner {
 
     private static MqttHandler handler;
 
-    private static List<MqttHandler> list = new ArrayList<>();
+    private static List<MqttHandler> mqttHandlerList = new ArrayList<>();
 
     @Autowired
     Map<String, MqttHandler> mqttHandlerMap;
 
     @Override
     public void run(String... args) {
-        list = new ArrayList(mqttHandlerMap.values());
-        handler = list.get(0);
-        Stream.iterate(1, i -> i + 1).limit(list.size() - 1).forEach(i -> {
-            handler.setPrevious(list.get(i - 1));
-            handler.setNext(list.get(i));
+        mqttHandlerList = new ArrayList(mqttHandlerMap.values());
+        handler = mqttHandlerList.get(0);
+        Stream.iterate(1, i -> i + 1).limit(mqttHandlerList.size() - 1).forEach(i -> {
+            handler.setPrevious(mqttHandlerList.get(i - 1));
+            handler.setNext(mqttHandlerList.get(i));
         });
     }
 
     public static MqttHandler mqttHandler() {
-        return list.stream().findFirst().orElseGet(null);
+        if (mqttHandlerList != null && mqttHandlerList.size() > 0) {
+            return mqttHandlerList.get(0);
+        }
+        return null;
     }
 
     public static void delHandler(MqttHandler handler) {
@@ -50,11 +52,16 @@ public class MqttMsgCheckHandler implements CommandLineRunner {
      **/
     public static void addHandler(MqttHandler mqttHandler, boolean flag) {
         if (flag) {
-            list.get(0).setPrevious(mqttHandler);
-            mqttHandler.setNext(list.get(0));
+            mqttHandlerList.get(0).setPrevious(mqttHandler);
+            mqttHandler.setNext(mqttHandlerList.get(0));
         } else {
-            mqttHandler.setPrevious(list.get(list.size()));
-            list.get(list.size()).setNext(mqttHandler);
+            mqttHandler.setPrevious(mqttHandlerList.get(mqttHandlerList.size()));
+            mqttHandlerList.get(mqttHandlerList.size()).setNext(mqttHandler);
         }
     }
+
+    public static List<MqttHandler> getMqttHandlers(){
+        return mqttHandlerList;
+    }
+
 }

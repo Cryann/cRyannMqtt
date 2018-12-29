@@ -49,15 +49,15 @@ public class NettyServerHandler extends SimpleChannelInboundHandler {
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) throws Exception {
         log.info("server Rec msg:[{}]", msg);
-        if(msg == null){
-            return;
-        }
-        MqttMsgCheckHandler.mqttHandler().handleMessage((MqttMessage) msg);
-        MqttFixedHeader fixedHeader = ((MqttMessage) msg).fixedHeader();
-        Optional.ofNullable(fixedHeader).ifPresent(fix ->
-                Optional.ofNullable(
-                        processSelector.getProvess(fix)).ifPresent(basicProcess -> basicProcess.process(ctx.channel(), msg)
-                )
-        );
+        Optional.ofNullable(msg).ifPresent(m -> {
+            Optional.ofNullable(MqttMsgCheckHandler.mqttHandler()).ifPresent(t -> t.handleMessage((MqttMessage) m));
+            MqttFixedHeader fixedHeader = ((MqttMessage) m).fixedHeader();
+            Optional.ofNullable(fixedHeader).ifPresent(fix ->
+                    Optional.ofNullable(
+                            processSelector.getProvess(fix)).ifPresent(basicProcess -> basicProcess.process(ctx.channel(), m)
+                    )
+            );
+        });
+
     }
 }

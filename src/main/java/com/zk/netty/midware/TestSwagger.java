@@ -38,29 +38,7 @@ public class TestSwagger {
     @Autowired
     MqttMsgCheckHandler mqttMsgCheckHandler;
 
-    @Autowired
-    private ApplicationContext ctx;
 
-    /**
-     * beanName : com.zk.netty.midware.mqttProcess.mqttMsgHandler.MQTT_3$1$2_3
-     * patch    : mQTT_3$1$2_3
-     **/
-    @ApiOperation(value = "synBean")
-    @PostMapping(value = "synBean")
-    public Object synBean(@RequestParam String beanName, @RequestParam String patch) throws Exception {
-        DefaultListableBeanFactory defaultListableBeanFactory = (DefaultListableBeanFactory) ctx.getAutowireCapableBeanFactory();
-        Class<?> methtClass = ClassLoader.getSystemClassLoader().loadClass(beanName);
-        Class clazz = Class.forName(beanName);
-        BeanDefinitionBuilder beanDefinitionBuilder = BeanDefinitionBuilder.genericBeanDefinition(clazz);
-        defaultListableBeanFactory.registerBeanDefinition(patch, beanDefinitionBuilder.getBeanDefinition());
-        defaultListableBeanFactory.getSingletonNames();
-        //获取动态注册的bean.
-        MqttHandler mqttHandler = (MqttHandler) ctx.getBean(clazz);
-        System.out.println(methtClass.getSimpleName());
-        MqttMsgCheckHandler.addHandler(mqttHandler,true);
-
-        return MqttMsgCheckHandler.mqttHandler();
-    }
 
     @ApiOperation(value = "install")
     @PostMapping(value = "install")
