@@ -12,7 +12,7 @@
     <artifactId>midware</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>jar</packaging>
-    <name>midware</name>
+    <name>cryannmqtt</name>
     <description>netty midware for Spring Boot</description>
 
     <properties>

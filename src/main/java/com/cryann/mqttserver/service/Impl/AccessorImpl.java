@@ -1,0 +1,118 @@
+package com.cryann.mqttserver.service.Impl;
+
+import com.cryann.mqttserver.repository.AccessorRepository;
+import com.cryann.mqttserver.repository.TopicRepository;
+import com.cryann.mqttserver.modle.Accessor;
+import com.cryann.mqttserver.modle.AccessorStore;
+import com.cryann.mqttserver.modle.MqttSendMessage;
+import com.cryann.mqttserver.modle.Topic;
+import com.cryann.mqttserver.service.MqttAccessor;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.Channel;
+import io.netty.handler.codec.mqtt.*;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * @author cRyann
+ * @date 2018/12/20 0020 10:24
+ * @description:
+ */
+@Slf4j
+@Service("mqttAccessor")
+public class AccessorImpl implements MqttAccessor {
+    @Autowired
+    AccessorRepository accessorRepository;
+    @Autowired
+    TopicRepository topicRepository;
+
+    @Override
+    public boolean sendMsg(MqttSendMessage msg) {
+        Channel channel = msg.getChannel();
+        MqttPublishMessage message = (MqttPublishMessage) MqttMessageFactory.newMessage(
+                new MqttFixedHeader(msg.getMessageType(), msg.isDup(), msg.getQos(), msg.isRetain(), msg.getRemainingLength()),
+                new MqttPublishVariableHeader(msg.getTopic(), msg.getMessageId()),
+                Unpooled.buffer().writeBytes(msg.getByteBuf())
+        );
+        channel.writeAndFlush(message.retain());
+        return true;
+    }
+
+    @Override
+    public boolean addAccessor(Channel channel, MqttConnectMessage message) {
+        String id = channel.id().asShortText();
+        Accessor accessor = accessorRepository.findByChannelId(id);
+        if (accessor == null) {
+            accessor = new Accessor();
+            accessor.setChannelId(id);
+            accessor.setAccessorName(message.payload().userName());
+            accessor.setAccessorIp(channel.remoteAddress().toString());
+            accessor.setActiveTime(System.currentTimeMillis());
+            accessor.setChannel(channel);
+            accessorRepository.save(accessor);
+            AccessorStore.instance().addContext(accessor);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean delAccessor(Channel channel) {
+        String id = channel.id().asShortText();
+        Accessor accessor = accessorRepository.findByChannelId(id);
+        if (accessor != null) {
+            accessorRepository.delete(accessor);
+            AccessorStore.instance().delContext(accessor);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public Accessor getAccessor(Accessor accessor) {
+        return null;
+    }
+
+    @Override
+    public List<Channel> getAccessor(String topicFilter){
+        List<Channel> channels = new ArrayList<>();
+        // TODO 根据Access 获取Channel
+        getTopicNames(topicFilter).forEach(a -> {
+            a.setChannel(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
+            channels.add(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
+        });
+        return channels;
+    }
+
+    @Override
+    public List<Accessor> getTopicNames(String topicFromMsg){
+        List<Accessor> result = new ArrayList<>();
+        if (StringUtils.containsAny(topicFromMsg, "+", "#")) {
+            try {
+                throw new Exception("无效的主题名：" + topicFromMsg + ",因为它包含了通配符");
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+        List<Topic> topicList = topicRepository.findAll();
+        topicList.stream().forEach(t -> {
+            if(StringUtils.isNotBlank(t.getTopicName())){
+                String regex = StringUtils.replace(t.getTopicName(), "+", ".");
+                regex = StringUtils.replace(regex, "#", ".*");
+                boolean isMatch = Pattern.matches(regex, topicFromMsg);
+//                System.out.println("字符串中 " + regex + "<><><>" + isMatch);
+                if (isMatch) {
+                    result.addAll(t.getAccessors());
+                }
+            }
+        });
+        return result;
+    }
+
+}
