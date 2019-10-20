@@ -19,8 +19,9 @@ import java.util.Queue;
  * //TODO 发送PUBLISH
  * //TODO 处理PUBCOMP
  */
-@Component("processPubrel")
+@Component
 @Slf4j
+@ProcessType(MqttMessageType.PUBREL)
 public class Pubrel implements BasicProcess<MqttMessage> {
     @Autowired
     MqttSubject mqttSubject;
@@ -29,7 +30,6 @@ public class Pubrel implements BasicProcess<MqttMessage> {
 
     @Override
     public void process(Channel ctx, MqttMessage message) {
-        log.info("Process Action : [{}]", this.getClass().getSimpleName());
 
         // 获取Publish的message
         MqttMessageIdVariableHeader header = (MqttMessageIdVariableHeader) message.variableHeader();

@@ -6,6 +6,7 @@ import io.netty.channel.Channel;
 import io.netty.handler.codec.mqtt.MqttConnectMessage;
 
 import java.util.List;
+import java.util.Set;
 
 
 /**
@@ -23,8 +24,12 @@ public interface MqttAccessor {
 
     Accessor getAccessor(Accessor accessor);
 
-    List<Channel> getAccessor(String topicName);
+    Set<Channel> getAccessor(String topicName);
 
     List<Accessor> getTopicNames(String topicFromMsg);
+
+    Accessor subTopic(Channel channel, String topic);
+
+    Accessor unSubTopic(Channel channel, List<String> topics);
 
 }

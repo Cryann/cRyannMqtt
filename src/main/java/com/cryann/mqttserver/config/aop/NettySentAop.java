@@ -26,6 +26,5 @@ public class NettySentAop {
     @Before("excudeService()")
     public void twiceAsOld1(JoinPoint joinPoint) {
         System.err.println("ARGS : " + Arrays.toString(joinPoint.getArgs()));
-
     }
 }

@@ -28,7 +28,7 @@ public class BackController {
 
     @ApiOperation(value = "synBean",
             notes = "动态增加Mqtt 消息检查处理器,格式：\n" +
-                    "* beanName : com.zk.netty.midware.mqttProcess.mqttMsgHandler.MQTT_3$1$2_3")
+                    "* beanName : com.cryann.mqttserver.mqttProcess.mqttMsgHandler.MQTT_3$1$2_3")
     @RequestMapping(value = "synBean")
     public Object synBean(@RequestParam String beanName, @RequestParam boolean flag) {
         try {
@@ -42,7 +42,7 @@ public class BackController {
             defaultListableBeanFactory.getSingletonNames();
             //获取动态注册的bean.
             Object obj = ctx.getBean(clazz);
-            if (obj instanceof MqttHandler ) {
+            if ( obj instanceof MqttHandler ) {
                 MqttHandler mqttHandler = (MqttHandler) ctx.getBean(clazz);
                 MqttMsgCheckHandler.addHandler(mqttHandler, flag);
             }

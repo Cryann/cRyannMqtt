@@ -15,15 +15,15 @@ import org.springframework.stereotype.Component;
  * @date 2018/12/18 0018 11:17
  * @description:
  */
-@Component("processDisConnect")
+@Component
 @Slf4j
+@ProcessType(MqttMessageType.DISCONNECT)
 public class DisConnect implements BasicProcess<MqttMessage> {
     @Autowired
     MqttAccessor mqttAccessor;
 
     @Override
     public void process(Channel ctx, MqttMessage msg) {
-        log.info("Process Action : [{}]", this.getClass().getSimpleName());
 
         MqttFixedHeader mqttFixedHeader = new MqttFixedHeader(MqttMessageType.DISCONNECT, false, msg.fixedHeader().qosLevel(), false, 0);
         MqttPingRes mqttPingRes = new MqttPingRes(mqttFixedHeader);

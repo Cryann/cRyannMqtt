@@ -14,8 +14,9 @@ import java.util.List;
  * @date 2018/12/19 0019 08:24
  * @description:
  */
-@Component("processSubScribe")
+@Component
 @Slf4j
+@ProcessType(MqttMessageType.SUBSCRIBE)
 public class SubScribe implements BasicProcess<MqttSubscribeMessage> {
 
     @Autowired
@@ -23,9 +24,8 @@ public class SubScribe implements BasicProcess<MqttSubscribeMessage> {
 
     @Override
     public void process(Channel ctx, MqttSubscribeMessage msg) {
-        log.info("Process Action : [{}]", this.getClass().getSimpleName());
         // TODO 处理
-        mqttSubject.addSubject(ctx,msg);
+        mqttSubject.addSubject(ctx, msg);
 
         List<MqttTopicSubscription> list = msg.payload().topicSubscriptions();
         MqttFixedHeader fixedHeader = new MqttFixedHeader(MqttMessageType.SUBACK, false, MqttQoS.AT_MOST_ONCE, false, 0);

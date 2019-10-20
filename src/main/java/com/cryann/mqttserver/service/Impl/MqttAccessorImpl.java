@@ -1,11 +1,11 @@
 package com.cryann.mqttserver.service.Impl;
 
-import com.cryann.mqttserver.repository.AccessorRepository;
-import com.cryann.mqttserver.repository.TopicRepository;
 import com.cryann.mqttserver.modle.Accessor;
 import com.cryann.mqttserver.modle.AccessorStore;
 import com.cryann.mqttserver.modle.MqttSendMessage;
 import com.cryann.mqttserver.modle.Topic;
+import com.cryann.mqttserver.repository.AccessorRepository;
+import com.cryann.mqttserver.repository.TopicRepository;
 import com.cryann.mqttserver.service.MqttAccessor;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
@@ -15,8 +15,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.regex.Pattern;
 
 /**
@@ -26,7 +25,7 @@ import java.util.regex.Pattern;
  */
 @Slf4j
 @Service("mqttAccessor")
-public class AccessorImpl implements MqttAccessor {
+public class MqttAccessorImpl implements MqttAccessor {
     @Autowired
     AccessorRepository accessorRepository;
     @Autowired
@@ -48,7 +47,7 @@ public class AccessorImpl implements MqttAccessor {
     public boolean addAccessor(Channel channel, MqttConnectMessage message) {
         String id = channel.id().asShortText();
         Accessor accessor = accessorRepository.findByChannelId(id);
-        if (accessor == null) {
+        if ( accessor == null ) {
             accessor = new Accessor();
             accessor.setChannelId(id);
             accessor.setAccessorName(message.payload().userName());
@@ -66,7 +65,7 @@ public class AccessorImpl implements MqttAccessor {
     public boolean delAccessor(Channel channel) {
         String id = channel.id().asShortText();
         Accessor accessor = accessorRepository.findByChannelId(id);
-        if (accessor != null) {
+        if ( accessor != null ) {
             accessorRepository.delete(accessor);
             AccessorStore.instance().delContext(accessor);
             return true;
@@ -80,8 +79,8 @@ public class AccessorImpl implements MqttAccessor {
     }
 
     @Override
-    public List<Channel> getAccessor(String topicFilter){
-        List<Channel> channels = new ArrayList<>();
+    public Set<Channel> getAccessor(String topicFilter) {
+        Set<Channel> channels = new HashSet<>();
         // TODO 根据Access 获取Channel
         getTopicNames(topicFilter).forEach(a -> {
             a.setChannel(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
@@ -91,28 +90,53 @@ public class AccessorImpl implements MqttAccessor {
     }
 
     @Override
-    public List<Accessor> getTopicNames(String topicFromMsg){
+    public List<Accessor> getTopicNames(String topicFromMsg) {
         List<Accessor> result = new ArrayList<>();
-        if (StringUtils.containsAny(topicFromMsg, "+", "#")) {
+        if ( StringUtils.containsAny(topicFromMsg, "+", "#") ) {
             try {
-                throw new Exception("无效的主题名：" + topicFromMsg + ",因为它包含了通配符");
+                throw new Exception("无效的主题名：" + topicFromMsg + ",因为它包含了无效的通配符");
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
         List<Topic> topicList = topicRepository.findAll();
         topicList.stream().forEach(t -> {
-            if(StringUtils.isNotBlank(t.getTopicName())){
+            if ( StringUtils.isNotBlank(t.getTopicName()) ) {
                 String regex = StringUtils.replace(t.getTopicName(), "+", ".");
                 regex = StringUtils.replace(regex, "#", ".*");
                 boolean isMatch = Pattern.matches(regex, topicFromMsg);
-//                System.out.println("字符串中 " + regex + "<><><>" + isMatch);
-                if (isMatch) {
+                if ( isMatch ) {
                     result.addAll(t.getAccessors());
                 }
             }
         });
         return result;
+    }
+
+    @Override
+    public Accessor subTopic(Channel channel, String topic) {
+        Accessor accessor = accessorRepository.findByChannelId(channel.id().asShortText());
+        accessor.getTopicName().add(topic);
+        accessorRepository.saveAndFlush(accessor);
+        return accessor;
+    }
+
+    @Override
+    public Accessor unSubTopic(Channel channel, List<String> topics) {
+        Accessor accessor = accessorRepository.findByChannelId(channel.id().asShortText());
+        Optional.ofNullable(accessor).ifPresent(a -> {
+            accessor.getTopicName().removeAll(topics);
+            accessorRepository.saveAndFlush(a);
+        });
+        topics.forEach(t -> {
+            Optional.ofNullable(topicRepository.findByTopicName(t)).ifPresent(topic -> {
+                topic.ifPresent(topicBean -> {
+                    topicBean.getAccessors().remove(accessor);
+                    topicRepository.saveAndFlush(topicBean);
+                });
+            });
+        });
+        return accessor;
     }
 
 }

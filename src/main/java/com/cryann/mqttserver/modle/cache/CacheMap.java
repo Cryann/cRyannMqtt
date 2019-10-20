@@ -23,15 +23,15 @@ public class CacheMap<K, V> {
     }
 
     public boolean putData(K[] topic, V v) {
-        if (topic.length == 1) {
+        if ( topic.length == 1 ) {
             Node<K, V> kvNode = buildOne(topic[0], v);
-            if (kvNode != null && kvNode.topic.equals(topic[0])) {
+            if ( kvNode != null && kvNode.topic.equals(topic[0]) ) {
                 return true;
             }
         } else {
             Node<K, V> kvNode = buildOne(topic[0], null);
             for (int i = 1; i < topic.length; i++) {
-                if (i == topic.length - 1) {
+                if ( i == topic.length - 1 ) {
                     kvNode = kvNode.putNextValue(topic[i], v);
                 } else {
                     kvNode = kvNode.putNextValue(topic[i], null);
@@ -42,7 +42,7 @@ public class CacheMap<K, V> {
     }
 
     public boolean delete(K[] ks, V v) {
-        if (ks.length == 1) {
+        if ( ks.length == 1 ) {
             return datas.get(ks[0]).delValue(v);
         } else {
             Node<K, V> kvNode = datas.get(ks[0]);
@@ -55,15 +55,15 @@ public class CacheMap<K, V> {
     }
 
     public List<V> getData(K[] ks) {
-        if (ks.length == 1) {
+        if ( ks.length == 1 ) {
             return datas.get(ks[0]).get();
         } else {
             Node<K, V> node = datas.get(ks[0]);
-            if (node != null) {
+            if ( node != null ) {
                 List<V> data = node.get();
                 for (int i = 1; i < ks.length && node != null; i++) {
                     node = node.getNext(ks[i]);
-                    if (node == null) {
+                    if ( node == null ) {
                         break;
                     }
                     data.addAll(node.get());
@@ -80,7 +80,7 @@ public class CacheMap<K, V> {
             Node<K, V> kObjectNode = new Node<>(k);
             return kObjectNode;
         });
-        if (v != null) {
+        if ( v != null ) {
             node.put(v);
         }
         return node;
@@ -109,7 +109,7 @@ public class CacheMap<K, V> {
                 Node<K, V> node = new Node<>(k);
                 return node;
             });
-            if (v != null) {
+            if ( v != null ) {
                 kvNode.put(v);
             }
             return kvNode;

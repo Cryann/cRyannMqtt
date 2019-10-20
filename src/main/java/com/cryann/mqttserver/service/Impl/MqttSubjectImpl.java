@@ -1,10 +1,10 @@
 package com.cryann.mqttserver.service.Impl;
 
-import com.cryann.mqttserver.repository.AccessorRepository;
-import com.cryann.mqttserver.repository.TopicRepository;
 import com.cryann.mqttserver.modle.Accessor;
 import com.cryann.mqttserver.modle.MqttSendMessage;
 import com.cryann.mqttserver.modle.Topic;
+import com.cryann.mqttserver.repository.AccessorRepository;
+import com.cryann.mqttserver.repository.TopicRepository;
 import com.cryann.mqttserver.service.MqttAccessor;
 import com.cryann.mqttserver.service.MqttSubject;
 import io.netty.channel.Channel;
@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author cRyann
@@ -40,9 +41,7 @@ public class MqttSubjectImpl implements MqttSubject {
         list.stream().forEach(topic -> {
             Topic t = topicRepository.findByTopicName(topic.topicName()).orElse(new Topic());
             t.setTopicName(topic.topicName());
-            Accessor accessor = accessorRepository.findByChannelId(ctx.id().asShortText());
-            accessor.getTopicName().add(topic.topicName());
-            accessorRepository.saveAndFlush(accessor);
+            Accessor accessor = mqttAccessor.subTopic(ctx, topic.topicName());
             t.getAccessors().add(accessor);
             topicRepository.saveAndFlush(t);
         });
@@ -66,13 +65,13 @@ public class MqttSubjectImpl implements MqttSubject {
 
     @Override
     public boolean publicSub(Object mqttMessage) {
-        if (mqttMessage instanceof MqttSendMessage) {
+        if ( mqttMessage instanceof MqttSendMessage ) {
             mqttAccessor.sendMsg((MqttSendMessage) mqttMessage);
             return true;
         }
-        if (mqttMessage instanceof MqttPublishMessage) {
+        if ( mqttMessage instanceof MqttPublishMessage ) {
             MqttPublishMessage msg = (MqttPublishMessage) mqttMessage;
-            List<Channel> channels = mqttAccessor.getAccessor(msg.variableHeader().topicName());
+            Set<Channel> channels = mqttAccessor.getAccessor(msg.variableHeader().topicName());
             for (Channel channel : channels) {
                 channel.writeAndFlush(msg.retain());
             }

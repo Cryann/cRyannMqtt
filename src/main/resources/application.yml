@@ -7,7 +7,6 @@ spring:
       enabled: true       # 开启 h2 web consloe，默认为 false
       settings:
         web-allow-others: true    #允许远程访问 h2 web consloe
-
 #
   datasource:
     username: sa
@@ -23,3 +22,7 @@ spring:
 #
 server:
   port: 8802
+#cryann:
+#  default:
+#    user: cryann
+#    password: cryann

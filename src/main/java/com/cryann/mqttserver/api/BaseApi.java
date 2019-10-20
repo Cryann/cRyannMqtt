@@ -13,8 +13,8 @@ public interface BaseApi {
 
 
     default <T> void doIfElse(T t, Predicate<T> predicate, Consumer<T> consumer) {
-        if (t != null) {
-            if (predicate.test(t)) {
+        if ( t != null ) {
+            if ( predicate.test(t) ) {
                 consumer.accept(t);
             }
         }
@@ -22,8 +22,8 @@ public interface BaseApi {
 
 
     default <T> void doIfElse(T t, Predicate<T> predicate, Consumer<T> consumer, Consumer<T> consumer2) {
-        if (t != null) {
-            if (predicate.test(t)) {
+        if ( t != null ) {
+            if ( predicate.test(t) ) {
                 consumer.accept(t);
             } else {
                 consumer2.accept(t);
@@ -32,9 +32,9 @@ public interface BaseApi {
     }
 
     default <T> boolean doIf(T t, Predicate<T>... predicates) {
-        if (t != null) {
+        if ( t != null ) {
             for (Predicate<T> p : predicates) {
-                if (!p.test(t)) {
+                if ( !p.test(t) ) {
                     return false;
                 }
             }
@@ -45,15 +45,15 @@ public interface BaseApi {
 
     default <T> void doIfAnd(T t, Consumer<T> consumer2, Predicate<T>... predicates) {
         boolean flag = true;
-        if (t != null) {
+        if ( t != null ) {
             for (Predicate<T> p : predicates) {
-                if (!p.test(t)) {
+                if ( !p.test(t) ) {
                     flag = false;
                     break;
                 }
             }
         }
-        if (flag) {
+        if ( flag ) {
             consumer2.accept(t);
         }
     }

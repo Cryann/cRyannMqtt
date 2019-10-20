@@ -3,7 +3,7 @@ package com.cryann.mqttserver;
 import com.cryann.mqttserver.mqttProcess.mqttMsgHandler.MqttMsgCheckHandler;
 import com.cryann.mqttserver.repository.MessageRepository;
 import com.cryann.mqttserver.repository.TopicRepository;
-import com.cryann.mqttserver.service.Impl.AccessorImpl;
+import com.cryann.mqttserver.service.MqttAccessor;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -29,11 +29,10 @@ public class TestSwagger {
     @Autowired
     TopicRepository topicRepository;
     @Autowired
-    AccessorImpl mqttAccessor;
+    MqttAccessor mqttAccessor;
 
     @Autowired
     MqttMsgCheckHandler mqttMsgCheckHandler;
-
 
 
     @ApiOperation(value = "install")

@@ -29,7 +29,6 @@ public class NettyServerHandler extends SimpleChannelInboundHandler {
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
         log.info("ChannelActive from [{}]", ctx.channel().remoteAddress());
-//        ctx.channel().writeAndFlush("Welcome to " + InetAddress.getLocalHost().getHostName() + " service!");
         super.channelActive(ctx);
     }
 
@@ -48,13 +47,13 @@ public class NettyServerHandler extends SimpleChannelInboundHandler {
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) throws Exception {
-        log.info("server Rec msg:[{}]", msg);
+        log.debug("server Rec msg:[{}]", msg);
         Optional.ofNullable(msg).ifPresent(m -> {
             Optional.ofNullable(MqttMsgCheckHandler.mqttHandler()).ifPresent(t -> t.handleMessage((MqttMessage) m));
             MqttFixedHeader fixedHeader = ((MqttMessage) m).fixedHeader();
             Optional.ofNullable(fixedHeader).ifPresent(fix ->
                     Optional.ofNullable(
-                            processSelector.getProvess(fix)).ifPresent(basicProcess -> basicProcess.process(ctx.channel(), m)
+                            processSelector.getProves(fix)).ifPresent(process -> process.process(ctx.channel(), m)
                     )
             );
         });

@@ -6,6 +6,7 @@ import io.netty.channel.ChannelOption;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import java.net.InetSocketAddress;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -70,7 +72,10 @@ public class NettyServer {
 
     @PreDestroy
     public void stop() throws Exception {
+        bossGroup().shutdownGracefully();
+        workerGroup().shutdownGracefully();
         serverChannelFuture.channel().closeFuture().sync();
+        log.debug("Stop Server at [{}]", DateFormatUtils.format(new Date(), "yyyy/MM/dd HH:mm:ss"));
     }
 
     @Bean(name = "bossGroup", destroyMethod = "shutdownGracefully")

@@ -3,6 +3,7 @@ package com.cryann.mqttserver.mqttProcess;
 import com.cryann.mqttserver.service.MqttSubject;
 import com.cryann.mqttserver.service.MsgStoreService;
 import io.netty.channel.Channel;
+import io.netty.handler.codec.mqtt.MqttMessageType;
 import io.netty.handler.codec.mqtt.MqttPubAckMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,16 +14,17 @@ import org.springframework.stereotype.Component;
  * @date 2018/12/21 0021 15:40
  * @description:
  */
-@Component("processPuback")
+@Component
 @Slf4j
+@ProcessType(MqttMessageType.PUBACK)
 public class Puback implements BasicProcess<MqttPubAckMessage> {
     @Autowired
     MqttSubject mqttSubject;
     @Autowired
     MsgStoreService msgStoreService;
+
     @Override
     public void process(Channel ctx, MqttPubAckMessage msg) {
-        log.info("Process Action : [{}]", this.getClass().getSimpleName());
         switch (msg.fixedHeader().qosLevel()) {
             // 只会等于1
             case AT_LEAST_ONCE:

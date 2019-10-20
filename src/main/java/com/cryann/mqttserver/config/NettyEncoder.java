@@ -19,7 +19,7 @@ public class NettyEncoder extends MessageToByteEncoder<Object> {
     @Override
     protected void encode(ChannelHandlerContext ctx, Object msg, ByteBuf out) {
         byte[] bytes = new byte[0];
-        if (msg instanceof String) {
+        if ( msg instanceof String ) {
             bytes = ((String) msg).getBytes();
         }
         out.writeBytes(bytes);

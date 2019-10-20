@@ -19,13 +19,12 @@ import java.util.Queue;
  * @date 2018/12/18 0018 11:17
  * @description:
  */
-@Component("processPingReq")
+@Component
 @Slf4j
+@ProcessType(MqttMessageType.PINGRESP)
 public class PingResp implements BasicProcess<MqttMessage> {
     @Override
     public void process(Channel ctx, MqttMessage msg) {
-        log.info("Process Action : [{}]", this.getClass().getSimpleName());
-
         MqttFixedHeader mqttFixedHeader = new MqttFixedHeader(MqttMessageType.PINGRESP, false, msg.fixedHeader().qosLevel(), false, 0);
 
         MqttPingRes mqttPingRes = new MqttPingRes(mqttFixedHeader);

@@ -27,10 +27,10 @@ public class MQTT_3$1$2_3 extends MqttHandler {
     @Override
     protected boolean checkMsg(MqttMessage request) {
         MqttFixedHeader fixedHeader = request.fixedHeader();
-        if (!fixedHeader.qosLevel().equals(MqttQoS.AT_MOST_ONCE)
+        if ( !fixedHeader.qosLevel().equals(MqttQoS.AT_MOST_ONCE)
                 || fixedHeader.isRetain() != false
                 || fixedHeader.isDup() != true
-                || fixedHeader.remainingLength() != 0) {
+                || fixedHeader.remainingLength() != 0 ) {
             throw new MqttException("服务端必须验证 CONNECT 控制报文的保留标志位（第 0 位）是否为 0，如果不为 0 必须断开客户端连接。");
         }
         return true;
