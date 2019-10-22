@@ -38,7 +38,7 @@ public class MqttSendMessage {
 
     private long time;
 
-    private byte[]  byteBuf;
+    private byte[] byteBuf;
 
     private boolean isRetain;
 

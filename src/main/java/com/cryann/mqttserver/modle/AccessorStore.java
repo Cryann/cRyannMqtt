@@ -22,21 +22,21 @@ public class AccessorStore {
     }
 
     public static AccessorStore instance() {
-        if (contextPool == null) {
+        if ( contextPool == null ) {
             contextPool = new AccessorStore();
         }
         return contextPool;
     }
 
     public void addContext(Accessor accessor) {
-        if (accessor != null) {
+        if ( accessor != null ) {
             log.info("Add Accessor [{}]", accessor.channelId);
             map.put(accessor.channelId, accessor);
         }
     }
 
     public void delContext(Accessor accessor) {
-        if (accessor != null) {
+        if ( accessor != null ) {
             log.info("Del Accessor [{}]", accessor.channelId);
             map.remove(accessor.getChannelId(), accessor);
         }

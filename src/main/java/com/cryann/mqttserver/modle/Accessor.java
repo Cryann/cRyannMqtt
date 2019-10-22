@@ -5,9 +5,7 @@ import lombok.Data;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
-import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.ConcurrentSkipListSet;
 
 /**
  * @author cRyann
@@ -32,7 +30,7 @@ public class Accessor {
     protected Long activeTime;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    protected Set<String> topicName ;
+    protected Set<String> topicName;
 
     @Transient
     protected Channel channel;

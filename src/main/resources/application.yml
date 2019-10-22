@@ -7,11 +7,10 @@ spring:
       enabled: true       # 开启 h2 web consloe，默认为 false
       settings:
         web-allow-others: true    #允许远程访问 h2 web consloe
-
 #
   datasource:
     username: sa
-    url: jdbc:h2:mem:test # jdbc:h2:tcp://localhost/~/test/database
+    url: jdbc:h2:mem:~/test # jdbc:h2:tcp://localhost/~/test/database
     driver-class-name: org.h2.Driver
     password: 123456
 

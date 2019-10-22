@@ -18,9 +18,9 @@ public abstract class MqttHandler {
         boolean response = false;
         Set<MqttMessageType> set = handlerType();
 
-        if (handlerType().contains(request.fixedHeader().messageType())) {
+        if ( handlerType().contains(request.fixedHeader().messageType()) ) {
             response = this.checkMsg(request);
-            if (this.nextHandler != null) {
+            if ( this.nextHandler != null ) {
                 response = this.nextHandler.handleMessage(request);
             } else {
                 response = true;

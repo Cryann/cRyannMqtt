@@ -26,14 +26,14 @@ public class MqttMessageStore {
     }
 
     public static MqttMessageStore instance() {
-        if (messagelStore == null) {
+        if ( messagelStore == null ) {
             messagelStore = new MqttMessageStore();
         }
         return messagelStore;
     }
 
     public void addMsg(Channel channel, MqttSendMessage message) {
-        if (messagelStore != null) {
+        if ( messagelStore != null ) {
             String msgKey = channel.id().asShortText();
             Queue<MqttSendMessage> queue = map.get(msgKey);
             queue = Optional.ofNullable(queue).orElse(new ConcurrentLinkedQueue<>());
@@ -44,7 +44,7 @@ public class MqttMessageStore {
     }
 
     public void delQueue(String msgKey) {
-        if (msgKey != null) {
+        if ( msgKey != null ) {
             map.remove(msgKey);
             log.info("del Message [{}]", msgKey);
         }
@@ -52,7 +52,7 @@ public class MqttMessageStore {
 
 
     public Queue<MqttSendMessage> getMq(String key) {
-        if (key != null) {
+        if ( key != null ) {
             Queue<MqttSendMessage> queue = map.get(key);
             return queue;
         }

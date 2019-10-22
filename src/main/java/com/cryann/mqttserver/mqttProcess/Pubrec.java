@@ -12,8 +12,9 @@ import org.springframework.stereotype.Component;
  * @date 2018/12/25 0025 15:20
  * @description:
  */
-@Component("processPubrec")
+@Component
 @Slf4j
+@ProcessType(MqttMessageType.PUBREC)
 public class Pubrec implements BasicProcess<MqttMessage> {
 
     @Autowired
@@ -21,7 +22,6 @@ public class Pubrec implements BasicProcess<MqttMessage> {
 
     @Override
     public void process(Channel ctx, MqttMessage mqttMessage) {
-        log.info("Process Action : [{}]", this.getClass().getSimpleName());
         MqttMessage msg = MqttMessageFactory.newMessage(
                 new MqttFixedHeader(MqttMessageType.PUBREL, false, mqttMessage.fixedHeader().qosLevel(), false, 2),
                 MqttMessageIdVariableHeader.from(((MqttMessageIdVariableHeader) mqttMessage.variableHeader()).messageId()),

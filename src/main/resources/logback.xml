@@ -54,25 +54,24 @@
         </filter>
     </appender>
 
-    <!--<appender name="FILE_MSG" class="ch.qos.logback.core.rolling.RollingFileAppender">-->
-        <!--<file>${LOG_PATH}/msg_info.log</file>-->
-        <!--<rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">-->
-            <!--<fileNamePattern>${LOG_PATH}/msg/msg_info-%d{yyyy-MM-dd}.%i.log</fileNamePattern>-->
-            <!--<maxFileSize>10MB</maxFileSize>-->
-            <!--<maxHistory>30</maxHistory>-->
-        <!--</rollingPolicy>-->
-        <!--<append>true</append>-->
-        <!--<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">-->
-            <!--<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%-5level{10}[%10.10thread{9}]%-40.40logger{39}|-Line:%-3L:%msg%n-->
-            <!--</pattern>-->
-            <!--<charset>UTF-8</charset>-->
-        <!--</encoder>-->
-        <!--<filter class="ch.qos.logback.classic.filter.LevelFilter">-->
-            <!--<level>error</level>-->
-            <!--&lt;!&ndash;<onMatch>ACCEPT</onMatch>&ndash;&gt;-->
-            <!--&lt;!&ndash;<onMismatch>DENY</onMismatch>&ndash;&gt;-->
-        <!--</filter>-->
-    <!--</appender>-->
+    <appender name="FILE_MSG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/msg_info.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/msg/msg_info-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <append>true</append>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%highlight(%-5level{10})[%boldYellow(%10.10thread{9})]%gray(%-50.50logger{49})|%-20.20M{19}|-Line:%boldYellow(%-3L):%msg%n </pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>error</level>
+            <!--<onMatch>ACCEPT</onMatch>-->
+            <!--<onMismatch>DENY</onMismatch>-->
+        </filter>
+    </appender>
 
     <!--<logger name="org.springframework" level="WARN"/>-->
     <!--<logger name="org.hibernate" level="WARN"/>-->
@@ -81,16 +80,16 @@
     <!--<logger name="java.sql.Statement" level="DEBUG"/>-->
     <!--<logger name="java.sql.PreparedStatement" level="DEBUG"/>-->
 
-    <!--<logger name="com.zk.msgServer.mina.ServerHandler" additivity="false">-->
-        <!--<appender-ref ref="FILE_MSG"/>-->
-    <!--</logger>-->
+    <logger name="com.cryann.mqttserver.config.NettyServerHandler" additivity="false">
+        <appender-ref ref="FILE_MSG"/>
+    </logger>
 
     <!-- 生产环境下，将此级别配置为适合的级别，以免日志文件太多或影响程序性能 -->
     <root level="FATAL">
         <!-- 生产环境将请stdout,testfile去掉 -->
         <appender-ref ref="STDOUT"/>
-        <!--<appender-ref ref="FILE_DEBUG"/>-->
-        <!--<appender-ref ref="FILEWARN"/>-->
-        <!--<appender-ref ref="FILE_INFO"/>-->
+        <appender-ref ref="FILE_DEBUG"/>
+<!--        <appender-ref ref="FILEWARN"/>-->
+        <appender-ref ref="FILE_INFO"/>
     </root>
 </configuration>

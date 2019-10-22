@@ -8,5 +8,12 @@ import io.netty.channel.Channel;
  * @description:
  */
 public interface BasicProcess<T> {
+    /**
+     * Mqtt消息处理抽象类
+     *
+     * @param ctx netty 通道
+     * @param t   泛型
+     * @return void
+     */
     void process(Channel ctx, T t);
 }

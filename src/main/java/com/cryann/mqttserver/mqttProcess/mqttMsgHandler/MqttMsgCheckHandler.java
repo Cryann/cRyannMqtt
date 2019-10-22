@@ -37,7 +37,7 @@ public class MqttMsgCheckHandler implements CommandLineRunner {
     }
 
     public static MqttHandler mqttHandler() {
-        if (mqttHandlerList != null && mqttHandlerList.size() > 0) {
+        if ( mqttHandlerList != null && mqttHandlerList.size() > 0 ) {
             return mqttHandlerList.get(0);
         }
         return null;
@@ -51,7 +51,7 @@ public class MqttMsgCheckHandler implements CommandLineRunner {
      *
      **/
     public static void addHandler(MqttHandler mqttHandler, boolean flag) {
-        if (flag) {
+        if ( flag ) {
             mqttHandlerList.get(0).setPrevious(mqttHandler);
             mqttHandler.setNext(mqttHandlerList.get(0));
         } else {
@@ -60,7 +60,7 @@ public class MqttMsgCheckHandler implements CommandLineRunner {
         }
     }
 
-    public static List<MqttHandler> getMqttHandlers(){
+    public static List<MqttHandler> getMqttHandlers() {
         return mqttHandlerList;
     }
 
