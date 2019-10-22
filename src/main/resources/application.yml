@@ -10,7 +10,7 @@ spring:
 #
   datasource:
     username: sa
-    url: jdbc:h2:mem:test # jdbc:h2:tcp://localhost/~/test/database
+    url: jdbc:h2:mem:~/test # jdbc:h2:tcp://localhost/~/test/database
     driver-class-name: org.h2.Driver
     password: 123456
 
@@ -22,7 +22,3 @@ spring:
 #
 server:
   port: 8802
-#cryann:
-#  default:
-#    user: cryann
-#    password: cryann

@@ -29,6 +29,5 @@ public class NettyDecoder extends ByteToMessageDecoder {
             in.skipBytes(readableBytes);
             throw new TooLongFrameException("数据超过可缓存字节...");
         }
-
     }
 }

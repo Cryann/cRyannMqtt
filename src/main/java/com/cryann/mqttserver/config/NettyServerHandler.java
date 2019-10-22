@@ -41,7 +41,7 @@ public class NettyServerHandler extends SimpleChannelInboundHandler {
 
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
-        log.warn("Channel is disconnected");
+        log.warn("Channel is disconnected because:[{}]" ,ctx.channel().remoteAddress());
         super.channelInactive(ctx);
     }
 

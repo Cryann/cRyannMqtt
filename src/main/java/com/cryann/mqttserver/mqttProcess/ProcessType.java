@@ -2,10 +2,7 @@ package com.cryann.mqttserver.mqttProcess;
 
 import io.netty.handler.codec.mqtt.MqttMessageType;
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
+import java.lang.annotation.*;
 
 /**
  * @author: cRyann
@@ -14,6 +11,7 @@ import java.lang.annotation.Target;
  **/
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE})
+@Inherited
 public @interface ProcessType {
     MqttMessageType value();
 }

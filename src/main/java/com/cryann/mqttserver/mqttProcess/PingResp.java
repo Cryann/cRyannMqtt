@@ -8,6 +8,7 @@ import io.netty.handler.codec.mqtt.MqttFixedHeader;
 import io.netty.handler.codec.mqtt.MqttMessage;
 import io.netty.handler.codec.mqtt.MqttMessageType;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Iterator;
@@ -21,14 +22,18 @@ import java.util.Queue;
  */
 @Component
 @Slf4j
-@ProcessType(MqttMessageType.PINGRESP)
+@ProcessType(MqttMessageType.PINGREQ)
 public class PingResp implements BasicProcess<MqttMessage> {
+
+    @Autowired
+    MqttMessageStore mqttMessageStore;
+
     @Override
     public void process(Channel ctx, MqttMessage msg) {
         MqttFixedHeader mqttFixedHeader = new MqttFixedHeader(MqttMessageType.PINGRESP, false, msg.fixedHeader().qosLevel(), false, 0);
 
         MqttPingRes mqttPingRes = new MqttPingRes(mqttFixedHeader);
-        Map<String, Queue<MqttSendMessage>> map = MqttMessageStore.instance().getMap();
+        Map<String, Queue<MqttSendMessage>> map = mqttMessageStore.getMap();
         Iterator<Map.Entry<String, Queue<MqttSendMessage>>> client = map.entrySet().iterator();
         while (client.hasNext()) {
             Map.Entry<String, Queue<MqttSendMessage>> entry = client.next();

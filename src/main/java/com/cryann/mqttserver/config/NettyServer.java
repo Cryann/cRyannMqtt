@@ -28,7 +28,7 @@ import java.util.Set;
 @Component
 @Slf4j
 public class NettyServer {
-    private int tcpPort = 8081;
+    private int tcpPort = 10298;
     private int bossCount = 200;
     private int workerCount = 200;
     private boolean keepAlive = true;

@@ -8,6 +8,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.mqtt.MqttPublishMessage;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Queue;
@@ -20,6 +21,10 @@ import java.util.Queue;
 @Service("msgStoreService")
 @Slf4j
 public class MsgStoreServiceImpl implements MsgStoreService {
+
+    @Autowired
+    MqttMessageStore mqttMessageStore;
+
     @Override
     public boolean storeMsg(Channel channel, MqttPublishMessage message) {
         try {
@@ -44,7 +49,7 @@ public class MsgStoreServiceImpl implements MsgStoreService {
             sendMqttMessage.setMessageType(message.fixedHeader().messageType());
             sendMqttMessage.setRemainingLength(0);
 
-            MqttMessageStore.instance().addMsg(channel, sendMqttMessage);
+            mqttMessageStore.addMsg(channel, sendMqttMessage);
             return true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -59,7 +64,7 @@ public class MsgStoreServiceImpl implements MsgStoreService {
     public MqttSendMessage peekMsg(Channel channe) {
         try {
             String key = channe.id().asShortText();
-            Queue<MqttSendMessage> queue = MqttMessageStore.instance().getMq(key);
+            Queue<MqttSendMessage> queue = mqttMessageStore.getMq(key);
             log.info("[{}] Size[{}]", key);
             return queue.peek();
         } catch (Exception e) {
@@ -75,9 +80,14 @@ public class MsgStoreServiceImpl implements MsgStoreService {
     public MqttSendMessage pollMsg(Channel channe) {
         try {
             String key = channe.id().asShortText();
-            Queue<MqttSendMessage> queue = MqttMessageStore.instance().getMq(key);
+            Queue<MqttSendMessage> queue = mqttMessageStore.getMq(key);
             log.info("[{}]", key);
-            return queue.poll();
+            if(queue !=null){
+                return queue.poll();
+            }else {
+                return null;
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
             return null;

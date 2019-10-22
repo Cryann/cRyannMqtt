@@ -23,6 +23,9 @@ import java.util.Queue;
 @Slf4j
 @ProcessType(MqttMessageType.PUBREL)
 public class Pubrel implements BasicProcess<MqttMessage> {
+
+    @Autowired
+    MqttMessageStore mqttMessageStore;
     @Autowired
     MqttSubject mqttSubject;
     @Autowired
@@ -33,7 +36,7 @@ public class Pubrel implements BasicProcess<MqttMessage> {
 
         // 获取Publish的message
         MqttMessageIdVariableHeader header = (MqttMessageIdVariableHeader) message.variableHeader();
-        Queue queue = MqttMessageStore.instance().getMq(ctx.id().asShortText());
+        Queue queue = mqttMessageStore.getMq(ctx.id().asShortText());
         MqttSendMessage msg = msgStoreService.peekMsg(ctx);
         // 发送PUBLISH
         mqttSubject.publicSub(msg);
@@ -42,7 +45,6 @@ public class Pubrel implements BasicProcess<MqttMessage> {
         MqttFixedHeader fixedHeader = new MqttFixedHeader(MqttMessageType.PUBCOMP, false, message.fixedHeader().qosLevel(), false, 2);
         MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(header.messageId());
         MqttMessage pubAck = MqttMessageFactory.newMessage(fixedHeader, variableHeader, null);
-        log.error(pubAck.toString());
         ctx.writeAndFlush(pubAck);
 
     }

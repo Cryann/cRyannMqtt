@@ -26,6 +26,9 @@ import java.util.regex.Pattern;
 @Slf4j
 @Service("mqttAccessor")
 public class MqttAccessorImpl implements MqttAccessor {
+
+    @Autowired
+    AccessorStore accessorStore;
     @Autowired
     AccessorRepository accessorRepository;
     @Autowired
@@ -55,7 +58,7 @@ public class MqttAccessorImpl implements MqttAccessor {
             accessor.setActiveTime(System.currentTimeMillis());
             accessor.setChannel(channel);
             accessorRepository.save(accessor);
-            AccessorStore.instance().addContext(accessor);
+            accessorStore.addContext(accessor);
             return true;
         }
         return false;
@@ -67,7 +70,7 @@ public class MqttAccessorImpl implements MqttAccessor {
         Accessor accessor = accessorRepository.findByChannelId(id);
         if ( accessor != null ) {
             accessorRepository.delete(accessor);
-            AccessorStore.instance().delContext(accessor);
+            accessorStore.delContext(accessor);
             return true;
         }
         return false;
@@ -83,8 +86,8 @@ public class MqttAccessorImpl implements MqttAccessor {
         Set<Channel> channels = new HashSet<>();
         // TODO 根据Access 获取Channel
         getTopicNames(topicFilter).forEach(a -> {
-            a.setChannel(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
-            channels.add(AccessorStore.instance().getContext(a.getChannelId()).getChannel());
+            a.setChannel(accessorStore.getContext(a.getChannelId()).getChannel());
+            channels.add(accessorStore.getContext(a.getChannelId()).getChannel());
         });
         return channels;
     }
