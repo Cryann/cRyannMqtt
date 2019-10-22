@@ -14,7 +14,7 @@
     <packaging>jar</packaging>
     <name>cryannmqtt</name>
     <description>netty mqtt server</description>
-<!-- gitflowTest02-->
+<!-- gitflowTest03-->
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
