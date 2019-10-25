@@ -19,12 +19,12 @@ import java.util.stream.Stream;
 @Order(0)
 public class MqttMsgCheckHandler implements CommandLineRunner {
 
-    private static MqttHandler handler;
+    private static AbstractMqttHandler handler;
 
-    private static List<MqttHandler> mqttHandlerList = new ArrayList<>();
+    private static List<AbstractMqttHandler> mqttHandlerList = new ArrayList<>();
 
     @Autowired
-    Map<String, MqttHandler> mqttHandlerMap;
+    Map<String, AbstractMqttHandler> mqttHandlerMap;
 
     @Override
     public void run(String... args) {
@@ -36,21 +36,21 @@ public class MqttMsgCheckHandler implements CommandLineRunner {
         });
     }
 
-    public static MqttHandler mqttHandler() {
+    public static AbstractMqttHandler mqttHandler() {
         if ( mqttHandlerList != null && mqttHandlerList.size() > 0 ) {
             return mqttHandlerList.get(0);
         }
         return null;
     }
 
-    public static void delHandler(MqttHandler handler) {
+    public static void delHandler(AbstractMqttHandler handler) {
 
     }
 
     /**
      *
      **/
-    public static void addHandler(MqttHandler mqttHandler, boolean flag) {
+    public static void addHandler(AbstractMqttHandler mqttHandler, boolean flag) {
         if ( flag ) {
             mqttHandlerList.get(0).setPrevious(mqttHandler);
             mqttHandler.setNext(mqttHandlerList.get(0));
@@ -60,7 +60,7 @@ public class MqttMsgCheckHandler implements CommandLineRunner {
         }
     }
 
-    public static List<MqttHandler> getMqttHandlers() {
+    public static List<AbstractMqttHandler> getMqttHandlers() {
         return mqttHandlerList;
     }
 

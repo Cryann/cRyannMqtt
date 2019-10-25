@@ -11,8 +11,8 @@ import java.util.Set;
  * @description:
  */
 
-public abstract class MqttHandler {
-    private MqttHandler nextHandler;
+public abstract class AbstractMqttHandler {
+    private AbstractMqttHandler nextHandler;
 
     public final boolean handleMessage(MqttMessage request) {
         boolean response = false;
@@ -29,15 +29,26 @@ public abstract class MqttHandler {
         return response;
     }
 
-    public void setPrevious(MqttHandler _handler) {
-        this.nextHandler = _handler;
+    public void setPrevious(AbstractMqttHandler handler) {
+        this.nextHandler = handler;
     }
 
-    public void setNext(MqttHandler _handler) {
-        this.nextHandler = _handler;
+    public void setNext(AbstractMqttHandler handler) {
+        this.nextHandler = handler;
     }
 
+    /**
+     * 抽象处理器处理的消息范围
+     *
+     *@return 消息类型列表
+     */
     protected abstract Set<MqttMessageType> handlerType();
 
+    /**
+     * 抽象处理器处理的动作
+     *
+     *@param  request 消息体
+     *@return 是否
+     */
     protected abstract boolean checkMsg(MqttMessage request);
 }

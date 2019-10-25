@@ -30,14 +30,12 @@ public class MsgStoreServiceImpl implements MsgStoreService {
         try {
 
             MqttSendMessage sendMqttMessage = new MqttSendMessage();
-//            sendMqttMessage.setCrcLen(0);
-//            sendMqttMessage.setCrc(new byte[]());
             sendMqttMessage.setMessageId(message.variableHeader().packetId());
             sendMqttMessage.setChannel(channel);
             sendMqttMessage.setConfirmStatus(ConfirmStatus.PUB);
             sendMqttMessage.setTime(System.currentTimeMillis());
 
-            ByteBuf byteBuf = message.payload();
+            ByteBuf byteBuf = message.payload().copy();
             byte[] byteArray = new byte[byteBuf.capacity()];
             byteBuf.readBytes(byteArray);
 

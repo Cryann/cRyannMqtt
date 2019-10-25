@@ -20,6 +20,9 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 public class MqttMessageStore {
 
     private volatile static MqttMessageStore messagelStore = null;
+    /**
+    *  <channel.id().asShortText() , 消息队列>
+    **/
     private Map<String, Queue<MqttSendMessage>> map = new ConcurrentHashMap<>();
 
     private MqttMessageStore() {

@@ -1,5 +1,6 @@
 package com.cryann.mqttserver.mqttProcess;
 
+import com.cryann.mqttserver.modle.MqttMessageStore;
 import com.cryann.mqttserver.service.Impl.MqttSubjectImpl;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.mqtt.*;
@@ -21,6 +22,8 @@ public class SubScribe implements BasicProcess<MqttSubscribeMessage> {
 
     @Autowired
     MqttSubjectImpl mqttSubject;
+    @Autowired
+    MqttMessageStore mqttMessageStore;
 
     @Override
     public void process(Channel ctx, MqttSubscribeMessage msg) {
@@ -35,5 +38,7 @@ public class SubScribe implements BasicProcess<MqttSubscribeMessage> {
         MqttSubAckPayload payload = new MqttSubAckPayload(integers);
         MqttSubAckMessage ackMessage = new MqttSubAckMessage(fixedHeader, variableHeader, payload);
         ctx.writeAndFlush(ackMessage);
+        // TODO 获取未发消息，发送消息
+//        mqttSubject.publicSub(message);
     }
 }

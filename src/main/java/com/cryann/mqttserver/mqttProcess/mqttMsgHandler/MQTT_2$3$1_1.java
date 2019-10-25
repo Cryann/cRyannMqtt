@@ -13,7 +13,7 @@ import java.util.Set;
  * @description:
  */
 @Component
-public class MQTT_2$3$1_1 extends MqttHandler {
+public class MQTT_2$3$1_1 extends AbstractMqttHandler {
     @Override
     protected Set<MqttMessageType> handlerType() {
         Set<MqttMessageType> set = new HashSet<>();

@@ -1,6 +1,6 @@
 package com.cryann.mqttserver.controller;
 
-import com.cryann.mqttserver.mqttProcess.mqttMsgHandler.MqttHandler;
+import com.cryann.mqttserver.mqttProcess.mqttMsgHandler.AbstractMqttHandler;
 import com.cryann.mqttserver.mqttProcess.mqttMsgHandler.MqttMsgCheckHandler;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -42,8 +42,8 @@ public class BackController {
             defaultListableBeanFactory.getSingletonNames();
             //获取动态注册的bean.
             Object obj = ctx.getBean(clazz);
-            if ( obj instanceof MqttHandler ) {
-                MqttHandler mqttHandler = (MqttHandler) ctx.getBean(clazz);
+            if ( obj instanceof AbstractMqttHandler ) {
+                AbstractMqttHandler mqttHandler = (AbstractMqttHandler) ctx.getBean(clazz);
                 MqttMsgCheckHandler.addHandler(mqttHandler, flag);
             }
             return MqttMsgCheckHandler.getMqttHandlers();

@@ -10,8 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.Queue;
-
 /**
  * @author cRyann
  * @date 2018/12/24 0024 09:44
@@ -36,7 +34,6 @@ public class Pubrel implements BasicProcess<MqttMessage> {
 
         // 获取Publish的message
         MqttMessageIdVariableHeader header = (MqttMessageIdVariableHeader) message.variableHeader();
-        Queue queue = mqttMessageStore.getMq(ctx.id().asShortText());
         MqttSendMessage msg = msgStoreService.peekMsg(ctx);
         // 发送PUBLISH
         mqttSubject.publicSub(msg);

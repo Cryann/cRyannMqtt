@@ -1,5 +1,6 @@
 package com.cryann.mqttserver;
 
+import com.cryann.mqttserver.modle.MqttMessageStore;
 import com.cryann.mqttserver.mqttProcess.mqttMsgHandler.MqttMsgCheckHandler;
 import com.cryann.mqttserver.repository.MessageRepository;
 import com.cryann.mqttserver.repository.TopicRepository;
@@ -40,6 +41,16 @@ public class TestSwagger {
     public Object install(@RequestParam String msg, @RequestParam String topic) throws Exception {
         System.out.println();
         return mqttAccessor.getTopicNames(topic);
+//        return "";
+    }
+
+    @Autowired
+    MqttMessageStore mqttMessageStore;
+
+    @ApiOperation(value = "getMsgList")
+    @PostMapping(value = "getMsgList")
+    public Object getMsgList() throws Exception {
+        return mqttMessageStore.getMap();
 //        return "";
     }
 

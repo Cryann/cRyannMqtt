@@ -28,9 +28,9 @@ public class SpringContextUtils implements ApplicationContextAware {
     /**
      * 实现ApplicationContextAware接口的context注入函数, 将其存入静态变量.
      */
+    @Override
     public void setApplicationContext(ApplicationContext applicationContext) {
-
-        SpringContextUtils.applicationContext = applicationContext; // NOSONAR
+        SpringContextUtils.applicationContext = applicationContext;
     }
 
     private static void checkApplicationContext() {
