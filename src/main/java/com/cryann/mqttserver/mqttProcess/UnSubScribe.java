@@ -30,14 +30,13 @@ public class UnSubScribe implements BasicProcess<MqttUnsubscribeMessage> {
 
     @Override
     public void process(Channel ctx, MqttUnsubscribeMessage msg) {
-        // TODO 处理
         mqttSubject.delSubject(ctx, msg);
         MqttFixedHeader fixedHeader = new MqttFixedHeader(MqttMessageType.UNSUBACK, false, msg.fixedHeader().qosLevel(), false, 0);
         MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(msg.variableHeader().messageId());
         MqttUnsubAckMessage unsubAckMessage = new MqttUnsubAckMessage(fixedHeader, variableHeader);
-        // MARK 为什么加在这里?
-        mqttSubject.publicSub(unsubAckMessage);
-        // TODO 取消Subject与Accessor的关系
+        //发送取消订阅的应答消息
+        ctx.writeAndFlush(unsubAckMessage);
+        // 取消Subject与Accessor的关系
         mqttAccessor.unSubTopic(ctx, msg.payload().topics());
     }
 }
