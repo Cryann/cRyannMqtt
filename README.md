@@ -20,6 +20,11 @@ Spring boot 集成 netty， swagger ， H2 ，
 2.  mvn clean install ...
 3.  java -jar ...
 
+#### 参考资料
+
+1.  MQTT协议中文版 https://legacy.gitbook.com/book/mcxiaoke/mqtt-cn/details
+2.  Spring官网 https://spring.io/
+
 #### 参与贡献
 
 1.  Fork 本仓库
