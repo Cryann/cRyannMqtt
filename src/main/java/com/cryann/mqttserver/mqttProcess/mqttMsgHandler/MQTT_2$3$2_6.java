@@ -17,7 +17,7 @@ import java.util.Set;
  * @description: [MQTT-2.3.1-6]	PUBACK, PUBREC, PUBREL报文必须包含与最初发送的PUBLISH报文相同的报文标识符。
  */
 @Component
-public class MQTT_2$3$2_6 extends MqttHandler {
+public class MQTT_2$3$2_6 extends AbstractMqttHandler {
     @Override
     protected Set<MqttMessageType> handlerType() {
         return ImmutableSet.of(MqttMessageType.PUBACK,
