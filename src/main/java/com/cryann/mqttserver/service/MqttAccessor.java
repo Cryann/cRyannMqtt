@@ -24,12 +24,18 @@ public interface MqttAccessor {
 
     Accessor getAccessor(Accessor accessor);
 
+    Accessor getAccessor(Channel channel);
+
     Set<Channel> getAccessor(String topicName);
 
     List<Accessor> getTopicNames(String topicFromMsg);
 
-    Accessor subTopic(Channel channel, String topic);
+    Accessor subTopic(Accessor accessor, String topic);
 
-    Accessor unSubTopic(Channel channel, List<String> topics);
+    Accessor unSubTopic(Accessor accessor, List<String> topics);
+
+    Accessor getAccessorByUserName(String userName);
+
+    void updateAccessorByChannel(Channel channel);
 
 }

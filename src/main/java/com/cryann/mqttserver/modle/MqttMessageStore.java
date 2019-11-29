@@ -19,21 +19,21 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 @Slf4j
 public class MqttMessageStore {
 
-    private volatile static MqttMessageStore messagelStore = null;
+    private volatile static MqttMessageStore messageStore = null;
     private Map<String, Queue<MqttSendMessage>> map = new ConcurrentHashMap<>();
 
     private MqttMessageStore() {
     }
 
     public static MqttMessageStore instance() {
-        if ( messagelStore == null ) {
-            messagelStore = new MqttMessageStore();
+        if ( messageStore == null ) {
+            messageStore = new MqttMessageStore();
         }
-        return messagelStore;
+        return messageStore;
     }
 
     public void addMsg(Channel channel, MqttSendMessage message) {
-        if ( messagelStore != null ) {
+        if ( messageStore != null ) {
             String msgKey = channel.id().asShortText();
             Queue<MqttSendMessage> queue = map.get(msgKey);
             queue = Optional.ofNullable(queue).orElse(new ConcurrentLinkedQueue<>());

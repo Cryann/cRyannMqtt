@@ -26,18 +26,23 @@ public class Publish implements BasicProcess<MqttPublishMessage> {
 
     @Override
     public void process(Channel ctx, MqttPublishMessage message) throws MqttException {
-
+//        MARK CleanSession
+//        服务端的会话状态包括：
+//        会话是否存在，即使会话状态的其它部分都是空。
+//        客户端的订阅信息。
+//        已经发送给客户端，但是还没有完成确认的QoS 1和QoS 2级别的消息。
+//        即将传输给客户端的QoS 1和QoS 2级别的消息。
+//        已从客户端接收，但是还没有完成确认的QoS 2级别的消息。
+//        可选，准备发送给客户端的QoS 0级别的消息。
         switch (message.fixedHeader().qosLevel()) {
             // Qos=0
             case AT_MOST_ONCE:
-                mqttSubject.publicSub(message);
+                mqttSubject.publicSub(msgStoreService.conversionMsg(ctx, message));
                 break;
             // Qos=1
             case AT_LEAST_ONCE:
-                //保存
-                msgStoreService.storeMsg(ctx, message);
-                //发送
-                mqttSubject.publicSub(message);
+                //保存 && 发送
+                mqttSubject.publicSub(msgStoreService.storeMsg(ctx, message));
                 //应答
                 mqttSubject.pubAck(ctx, message);
                 break;
@@ -47,11 +52,11 @@ public class Publish implements BasicProcess<MqttPublishMessage> {
                 msgStoreService.storeMsg(ctx, message);
                 //PUBREC返回
                 mqttSubject.pubrec(ctx, message);
-                //TODO 另类处理PUBREL
-                //TODO 另类发送PUBLISH
-                //TODO 另类处理PUBCOMP
-                //TODO 另类处理PUBREC
-                //TODO 另类处理PUBCOMP
+                //MARK 另类处理PUBREL
+                //MARK 另类发送PUBLISH
+                //MARK 另类处理PUBCOMP
+                //MARK 另类处理PUBREC
+                //MARK 另类处理PUBCOMP
                 break;
             default:
                 break;

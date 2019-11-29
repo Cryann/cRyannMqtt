@@ -17,6 +17,7 @@ public class AccessorStore {
 
     private volatile static AccessorStore contextPool = null;
     private Map<String, Accessor> map = new ConcurrentHashMap<>();
+    public static int CHECK_LIVE_INTERVAL_TIME = 20;
 
     private AccessorStore() {
     }
@@ -30,15 +31,15 @@ public class AccessorStore {
 
     public void addContext(Accessor accessor) {
         if ( accessor != null ) {
-            log.info("Add Accessor [{}]", accessor.channelId);
-            map.put(accessor.channelId, accessor);
+            log.debug("AddOrUpdate Accessor [{}]", accessor.identifier);
+            map.put(accessor.identifier, accessor);
         }
     }
 
     public void delContext(Accessor accessor) {
         if ( accessor != null ) {
-            log.info("Del Accessor [{}]", accessor.channelId);
-            map.remove(accessor.getChannelId(), accessor);
+            log.debug("Del Accessor [{}]", accessor.identifier);
+            map.remove(accessor.identifier, accessor);
         }
     }
 

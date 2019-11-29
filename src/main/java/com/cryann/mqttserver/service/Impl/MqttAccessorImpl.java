@@ -33,16 +33,20 @@ public class MqttAccessorImpl implements MqttAccessor {
     AccessorRepository accessorRepository;
     @Autowired
     TopicRepository topicRepository;
+    @Autowired
+    MqttAccessor mqttAccessor;
 
     @Override
     public boolean sendMsg(MqttSendMessage msg) {
-        Channel channel = msg.getChannel();
         MqttPublishMessage message = (MqttPublishMessage) MqttMessageFactory.newMessage(
                 new MqttFixedHeader(msg.getMessageType(), msg.isDup(), msg.getQos(), msg.isRetain(), msg.getRemainingLength()),
                 new MqttPublishVariableHeader(msg.getTopic(), msg.getMessageId()),
                 Unpooled.buffer().writeBytes(msg.getByteBuf())
         );
-        channel.writeAndFlush(message.retain());
+        Set<Channel> channels = mqttAccessor.getAccessor(msg.getTopic());
+        for (Channel channel : channels) {
+            channel.writeAndFlush(message.retain());
+        }
         return true;
     }
 
@@ -52,9 +56,16 @@ public class MqttAccessorImpl implements MqttAccessor {
         Accessor accessor = accessorRepository.findByChannelId(id);
         if ( accessor == null ) {
             accessor = new Accessor();
+            accessor.setIdentifier(message.payload().clientIdentifier());
             accessor.setChannelId(id);
             accessor.setAccessorName(message.payload().userName());
             accessor.setAccessorIp(channel.remoteAddress().toString());
+            accessor.setWillRetain(message.variableHeader().isWillRetain());
+            accessor.setWillQoS(message.variableHeader().willQos());
+            accessor.setWillFlag(message.variableHeader().isWillFlag());
+            accessor.setCleanSession(message.variableHeader().isCleanSession());
+            accessor.setKeepLive(message.variableHeader().keepAliveTimeSeconds());
+            accessor.setOnLine(true);
             accessor.setActiveTime(System.currentTimeMillis());
             accessor.setChannel(channel);
             accessorRepository.save(accessor);
@@ -68,7 +79,17 @@ public class MqttAccessorImpl implements MqttAccessor {
     public boolean delAccessor(Channel channel) {
         String id = channel.id().asShortText();
         Accessor accessor = accessorRepository.findByChannelId(id);
-        if ( accessor != null ) {
+        if ( accessor != null && accessor.getCleanSession() ) {
+            accessor.getTopicName().forEach(topic -> {
+                topicRepository.findByTopicName(topic).ifPresent(t -> {
+                    t.getAccessors().remove(accessor);
+                    if ( t.getAccessors().size() < 1 ) {
+                        topicRepository.delete(t);
+                    }else {
+                        topicRepository.saveAndFlush(t);
+                    }
+                });
+            });
             accessorRepository.delete(accessor);
             accessorStore.delContext(accessor);
             return true;
@@ -82,12 +103,17 @@ public class MqttAccessorImpl implements MqttAccessor {
     }
 
     @Override
+    public Accessor getAccessor(Channel channel) {
+        return accessorRepository.findByChannelId(channel.id().asShortText());
+    }
+
+    @Override
     public Set<Channel> getAccessor(String topicFilter) {
         Set<Channel> channels = new HashSet<>();
         // TODO 根据Access 获取Channel
         getTopicNames(topicFilter).forEach(a -> {
-            a.setChannel(accessorStore.getContext(a.getChannelId()).getChannel());
-            channels.add(accessorStore.getContext(a.getChannelId()).getChannel());
+//            a.setChannel(accessorStore.getContext(a.getIdentifier()).getChannel());
+            channels.add(accessorStore.getContext(a.getIdentifier()).getChannel());
         });
         return channels;
     }
@@ -117,29 +143,42 @@ public class MqttAccessorImpl implements MqttAccessor {
     }
 
     @Override
-    public Accessor subTopic(Channel channel, String topic) {
-        Accessor accessor = accessorRepository.findByChannelId(channel.id().asShortText());
+    public Accessor subTopic(Accessor accessor, String topic) {
         accessor.getTopicName().add(topic);
         accessorRepository.saveAndFlush(accessor);
         return accessor;
     }
 
     @Override
-    public Accessor unSubTopic(Channel channel, List<String> topics) {
-        Accessor accessor = accessorRepository.findByChannelId(channel.id().asShortText());
+    public Accessor unSubTopic(Accessor accessor, List<String> topics) {
         Optional.ofNullable(accessor).ifPresent(a -> {
             accessor.getTopicName().removeAll(topics);
             accessorRepository.saveAndFlush(a);
         });
         topics.forEach(t -> {
-            Optional.ofNullable(topicRepository.findByTopicName(t)).ifPresent(topic -> {
-                topic.ifPresent(topicBean -> {
-                    topicBean.getAccessors().remove(accessor);
-                    topicRepository.saveAndFlush(topicBean);
-                });
+            topicRepository.findByTopicName(t).ifPresent(topic -> {
+                topic.getAccessors().remove(accessor);
+                topicRepository.saveAndFlush(topic);
             });
         });
         return accessor;
+    }
+
+    @Override
+    public Accessor getAccessorByUserName(String userName) {
+        return null;
+    }
+
+    @Override
+    public void updateAccessorByChannel(Channel channel) {
+        accessorStore.getMap().values()
+                .stream().filter(v -> v.getChannelId().equals(channel.id().asShortText()))
+                .findFirst().ifPresent(accessor -> {
+            accessor.setOnLine(true);
+            accessor.setActiveTime(System.currentTimeMillis());
+            accessorRepository.saveAndFlush(accessor);
+            accessorStore.addContext(accessor);
+        });
     }
 
 }

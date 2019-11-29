@@ -2,6 +2,7 @@ package com.cryann.mqttserver.mqttProcess.mqttMsgHandler;
 
 import io.netty.handler.codec.mqtt.MqttMessage;
 import io.netty.handler.codec.mqtt.MqttMessageType;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Set;
 
@@ -10,23 +11,17 @@ import java.util.Set;
  * @date 2018/12/28 0028 15:16
  * @description:
  */
-
+@Slf4j
 public abstract class MqttHandler {
     private MqttHandler nextHandler;
 
     public final boolean handleMessage(MqttMessage request) {
-        boolean response = false;
-        Set<MqttMessageType> set = handlerType();
-
         if ( handlerType().contains(request.fixedHeader().messageType()) ) {
-            response = this.checkMsg(request);
-            if ( this.nextHandler != null ) {
-                response = this.nextHandler.handleMessage(request);
-            } else {
-                response = true;
-            }
+            return this.checkMsg(request);
+        } else if ( this.nextHandler != null ) {
+            return this.nextHandler.handleMessage(request);
         }
-        return response;
+        return false;
     }
 
     public void setPrevious(MqttHandler _handler) {

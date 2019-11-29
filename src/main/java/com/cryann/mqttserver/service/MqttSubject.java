@@ -16,7 +16,7 @@ public interface MqttSubject {
 
     boolean delSubject(Channel ctx, MqttUnsubscribeMessage msg);
 
-    boolean publicSub(Object mqttMessage);
+    void publicSub(Object mqttMessage);
 
     boolean pubAck(Channel ctx, MqttPublishMessage message);
 
