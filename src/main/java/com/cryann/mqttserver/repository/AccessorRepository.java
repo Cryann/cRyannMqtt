@@ -14,6 +14,7 @@ import java.util.List;
  */
 public interface AccessorRepository extends JpaRepository<Accessor, String>, CrudRepository<Accessor, String> {
     Accessor findByChannelId(String channelId);
+    Accessor findAccessorByAccessorName(String accessorName);
 
     @Query(value = "select * from accessor a where a.topic_name=?1", nativeQuery = true)
     List<Accessor> findByTopicName(String topicName);

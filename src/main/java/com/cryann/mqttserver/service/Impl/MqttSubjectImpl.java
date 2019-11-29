@@ -16,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 
 /**
  * @author cRyann
@@ -41,7 +40,7 @@ public class MqttSubjectImpl implements MqttSubject {
         list.stream().forEach(topic -> {
             Topic t = topicRepository.findByTopicName(topic.topicName()).orElse(new Topic());
             t.setTopicName(topic.topicName());
-            Accessor accessor = mqttAccessor.subTopic(ctx, topic.topicName());
+            Accessor accessor = mqttAccessor.subTopic(mqttAccessor.getAccessor(ctx), topic.topicName());
             t.getAccessors().add(accessor);
             topicRepository.saveAndFlush(t);
         });
@@ -58,26 +57,18 @@ public class MqttSubjectImpl implements MqttSubject {
             accessor.getTopicName().remove(topic);
             accessorRepository.saveAndFlush(accessor);
             t.getAccessors().remove(accessor);
-            topicRepository.saveAndFlush(t);
+            if ( t.getAccessors().size() < 1 ) {
+                topicRepository.delete(t);
+            }else {
+                topicRepository.saveAndFlush(t);
+            }
         });
         return true;
     }
 
     @Override
-    public boolean publicSub(Object mqttMessage) {
-        if ( mqttMessage instanceof MqttSendMessage ) {
-            mqttAccessor.sendMsg((MqttSendMessage) mqttMessage);
-            return true;
-        }
-        if ( mqttMessage instanceof MqttPublishMessage ) {
-            MqttPublishMessage msg = (MqttPublishMessage) mqttMessage;
-            Set<Channel> channels = mqttAccessor.getAccessor(msg.variableHeader().topicName());
-            for (Channel channel : channels) {
-                channel.writeAndFlush(msg.retain());
-            }
-            return true;
-        }
-        return false;
+    public void publicSub(Object mqttMessage) {
+        mqttAccessor.sendMsg((MqttSendMessage) mqttMessage);
     }
 
     @Override

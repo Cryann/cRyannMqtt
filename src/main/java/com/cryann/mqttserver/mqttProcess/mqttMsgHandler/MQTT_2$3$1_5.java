@@ -1,12 +1,10 @@
 package com.cryann.mqttserver.mqttProcess.mqttMsgHandler;
 
 import com.cryann.mqttserver.exception.MqttException;
-import io.netty.handler.codec.mqtt.MqttMessage;
-import io.netty.handler.codec.mqtt.MqttMessageType;
-import io.netty.handler.codec.mqtt.MqttPublishVariableHeader;
+import com.google.common.collect.ImmutableSet;
+import io.netty.handler.codec.mqtt.*;
 import org.springframework.stereotype.Component;
 
-import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -19,15 +17,14 @@ public class MQTT_2$3$1_5 extends AbstractMqttHandler {
 
     @Override
     protected Set<MqttMessageType> handlerType() {
-        Set<MqttMessageType> set = new HashSet<>();
-        set.add(MqttMessageType.PUBLISH);
-        return set;
+        return ImmutableSet.of(MqttMessageType.PUBLISH);
     }
 
     @Override
     protected boolean checkMsg(MqttMessage request) {
+        MqttPublishMessage message = (MqttPublishMessage) request;
         MqttPublishVariableHeader variableHeader = (MqttPublishVariableHeader) request.variableHeader();
-        if ( variableHeader.packetId() > 0 ) {
+        if ( message.fixedHeader().qosLevel().equals(MqttQoS.AT_MOST_ONCE) && variableHeader.packetId() > 0 ) {
             throw new MqttException("[MQTT-2.3.1-5] QoS 设置为 0 的 PUBLISH 报文不能包含报文标识符.");
         }
         return true;

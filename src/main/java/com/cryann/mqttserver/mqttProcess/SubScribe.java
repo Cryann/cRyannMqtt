@@ -32,6 +32,7 @@ public class SubScribe implements BasicProcess<MqttSubscribeMessage> {
 
         List<MqttTopicSubscription> list = msg.payload().topicSubscriptions();
         MqttFixedHeader fixedHeader = new MqttFixedHeader(MqttMessageType.SUBACK, false, MqttQoS.AT_MOST_ONCE, false, 0);
+//        [MQTT-2.3.1-7] SUBACK和UNSUBACK必须包含在对应的SUBSCRIBE和UNSUBSCRIBE报文中使用的报文标识符。
         MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(msg.variableHeader().messageId());
 
         int[] integers = list.stream().mapToInt(sub -> sub.qualityOfService().value()).toArray();

@@ -26,37 +26,19 @@ public class MsgStoreServiceImpl implements MsgStoreService {
     MqttMessageStore mqttMessageStore;
 
     @Override
-    public boolean storeMsg(Channel channel, MqttPublishMessage message) {
+    public MqttSendMessage storeMsg(Channel channel, MqttPublishMessage message) {
         try {
-
-            MqttSendMessage sendMqttMessage = new MqttSendMessage();
-            sendMqttMessage.setMessageId(message.variableHeader().packetId());
-            sendMqttMessage.setChannel(channel);
-            sendMqttMessage.setConfirmStatus(ConfirmStatus.PUB);
-            sendMqttMessage.setTime(System.currentTimeMillis());
-
-            ByteBuf byteBuf = message.payload().copy();
-            byte[] byteArray = new byte[byteBuf.capacity()];
-            byteBuf.readBytes(byteArray);
-
-            sendMqttMessage.setByteBuf(byteArray);
-            sendMqttMessage.setRetain(message.fixedHeader().isRetain());
-            sendMqttMessage.setQos(message.fixedHeader().qosLevel());
-            sendMqttMessage.setTopic(message.variableHeader().topicName());
-            sendMqttMessage.setDup(false);
-            sendMqttMessage.setMessageType(message.fixedHeader().messageType());
-            sendMqttMessage.setRemainingLength(0);
-
+            MqttSendMessage sendMqttMessage = conversionMsg(channel, message);
             mqttMessageStore.addMsg(channel, sendMqttMessage);
-            return true;
+            return sendMqttMessage;
         } catch (Exception e) {
             e.printStackTrace();
-            return false;
+            return null;
         }
     }
 
     /**
-     * 返回队列头部的元素             如果队列为空，则返回null
+     * 返回队列头部的元素 如果队列为空，则返回null
      **/
     @Override
     public MqttSendMessage peekMsg(Channel channe) {
@@ -80,15 +62,40 @@ public class MsgStoreServiceImpl implements MsgStoreService {
             String key = channe.id().asShortText();
             Queue<MqttSendMessage> queue = mqttMessageStore.getMq(key);
             log.info("[{}]", key);
-            if(queue !=null){
+            if ( queue != null ) {
                 return queue.poll();
-            }else {
+            } else {
                 return null;
             }
-
         } catch (Exception e) {
             e.printStackTrace();
             return null;
         }
     }
+
+    @Override
+    public MqttSendMessage conversionMsg(Channel channel, MqttPublishMessage message) {
+        MqttSendMessage sendMqttMessage = new MqttSendMessage();
+//            sendMqttMessage.setCrcLen(0);
+//            sendMqttMessage.setCrc(new byte[]());
+        sendMqttMessage.setMessageId(message.variableHeader().packetId());
+        sendMqttMessage.setChannel(channel);
+        sendMqttMessage.setConfirmStatus(ConfirmStatus.PUB);
+        sendMqttMessage.setTime(System.currentTimeMillis());
+
+        ByteBuf byteBuf = message.payload();
+        byte[] byteArray = new byte[byteBuf.capacity()];
+        byteBuf.readBytes(byteArray);
+
+        sendMqttMessage.setByteBuf(byteArray);
+        sendMqttMessage.setRetain(message.fixedHeader().isRetain());
+        sendMqttMessage.setQos(message.fixedHeader().qosLevel());
+        sendMqttMessage.setTopic(message.variableHeader().topicName());
+        sendMqttMessage.setDup(false);
+        sendMqttMessage.setMessageType(message.fixedHeader().messageType());
+        sendMqttMessage.setRemainingLength(0);
+        return sendMqttMessage;
+    }
+
+
 }

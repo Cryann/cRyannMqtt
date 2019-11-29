@@ -19,38 +19,45 @@ import java.util.stream.Stream;
 @Order(0)
 public class MqttMsgCheckHandler implements CommandLineRunner {
 
-    private static AbstractMqttHandler handler;
-
-    private static List<AbstractMqttHandler> mqttHandlerList = new ArrayList<>();
+    private static List<MqttHandler> mqttHandlerList = new ArrayList<>();
 
     @Autowired
-    Map<String, AbstractMqttHandler> mqttHandlerMap;
+    Map<String, MqttHandler> mqttHandlerMap;
 
     @Override
     public void run(String... args) {
         mqttHandlerList = new ArrayList(mqttHandlerMap.values());
-        handler = mqttHandlerList.get(0);
-        Stream.iterate(1, i -> i + 1).limit(mqttHandlerList.size() - 1).forEach(i -> {
-            handler.setPrevious(mqttHandlerList.get(i - 1));
-            handler.setNext(mqttHandlerList.get(i));
+
+        Stream.iterate(0, i -> i + 1).limit(mqttHandlerList.size() - 1).forEach(i -> {
+            MqttHandler handler = mqttHandlerList.get(i);
+            if ( i == 0 ) {
+                handler.setPrevious(null);
+                handler.setNext(mqttHandlerList.get(i + 1));
+            } else if(i == mqttHandlerList.size()){
+                handler.setPrevious(mqttHandlerList.get(i - 1));
+                handler.setNext(null);
+            }else {
+                handler.setPrevious(mqttHandlerList.get(i - 1));
+                handler.setNext(mqttHandlerList.get(i + 1));
+            }
         });
     }
 
-    public static AbstractMqttHandler mqttHandler() {
+    public static MqttHandler mqttHandler() {
         if ( mqttHandlerList != null && mqttHandlerList.size() > 0 ) {
             return mqttHandlerList.get(0);
         }
         return null;
     }
 
-    public static void delHandler(AbstractMqttHandler handler) {
+    public static void delHandler(MqttHandler handler) {
 
     }
 
     /**
      *
      **/
-    public static void addHandler(AbstractMqttHandler mqttHandler, boolean flag) {
+    public static void addHandler(MqttHandler mqttHandler, boolean flag) {
         if ( flag ) {
             mqttHandlerList.get(0).setPrevious(mqttHandler);
             mqttHandler.setNext(mqttHandlerList.get(0));
@@ -60,7 +67,7 @@ public class MqttMsgCheckHandler implements CommandLineRunner {
         }
     }
 
-    public static List<AbstractMqttHandler> getMqttHandlers() {
+    public static List<MqttHandler> getMqttHandlers() {
         return mqttHandlerList;
     }
 

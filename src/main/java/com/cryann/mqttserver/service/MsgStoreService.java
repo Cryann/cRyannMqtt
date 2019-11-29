@@ -12,9 +12,11 @@ import io.netty.handler.codec.mqtt.MqttPublishMessage;
  */
 public interface MsgStoreService {
 
-    boolean storeMsg(Channel channe, MqttPublishMessage mqttMessage);
+    MqttSendMessage storeMsg(Channel channe, MqttPublishMessage mqttMessage);
 
     MqttSendMessage peekMsg(Channel channe);
 
     MqttSendMessage pollMsg(Channel channe);
+
+    MqttSendMessage conversionMsg(Channel channel,MqttPublishMessage mqttMessage);
 }

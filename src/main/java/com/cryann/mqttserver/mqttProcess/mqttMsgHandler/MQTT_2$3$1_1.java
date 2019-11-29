@@ -1,10 +1,10 @@
 package com.cryann.mqttserver.mqttProcess.mqttMsgHandler;
 
 import com.cryann.mqttserver.exception.MqttException;
+import com.google.common.collect.ImmutableSet;
 import io.netty.handler.codec.mqtt.*;
 import org.springframework.stereotype.Component;
 
-import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -16,11 +16,9 @@ import java.util.Set;
 public class MQTT_2$3$1_1 extends AbstractMqttHandler {
     @Override
     protected Set<MqttMessageType> handlerType() {
-        Set<MqttMessageType> set = new HashSet<>();
-        set.add(MqttMessageType.SUBSCRIBE);
-        set.add(MqttMessageType.UNSUBSCRIBE);
-        set.add(MqttMessageType.PUBLISH);
-        return set;
+        return ImmutableSet.of(MqttMessageType.SUBSCRIBE,
+                MqttMessageType.UNSUBSCRIBE,
+                MqttMessageType.PUBLISH);
     }
 
     @Override
