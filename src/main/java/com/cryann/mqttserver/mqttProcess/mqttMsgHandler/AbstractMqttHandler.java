@@ -11,8 +11,8 @@ import java.util.Set;
  * @description:
  */
 @Slf4j
-public abstract class MqttHandler {
-    private MqttHandler nextHandler;
+public abstract class AbstractMqttHandler {
+    private AbstractMqttHandler nextHandler;
 
     public final boolean handleMessage(MqttMessage request) {
         if ( handlerType().contains(request.fixedHeader().messageType()) ) {
@@ -23,11 +23,11 @@ public abstract class MqttHandler {
         return false;
     }
 
-    public void setPrevious(MqttHandler _handler) {
+    public void setPrevious(AbstractMqttHandler _handler) {
         this.nextHandler = _handler;
     }
 
-    public void setNext(MqttHandler _handler) {
+    public void setNext(AbstractMqttHandler _handler) {
         this.nextHandler = _handler;
     }
 

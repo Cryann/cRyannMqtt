@@ -14,7 +14,7 @@ import java.util.Set;
  * @description: [MQTT-2.3.1-7]	与 [MQTT-2.3.1-6] 类似，SUBACK和UNSUBACK必须包含在对应的SUBSCRIBE和UNSUBSCRIBE报文中使用的报文标识符。
  */
 @Component
-public class MQTT_2$3$2_7 extends MqttHandler {
+public class MQTT_2$3$2_7 extends AbstractMqttHandler {
     @Override
     protected Set<MqttMessageType> handlerType() {
         return ImmutableSet.of(

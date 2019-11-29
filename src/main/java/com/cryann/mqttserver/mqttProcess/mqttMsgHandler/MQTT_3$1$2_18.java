@@ -17,7 +17,7 @@ import java.util.Set;
  * @description: [MQTT-2.3.1-5] QoS 设置为 0 的 PUBLISH 报文不能包含报文标识符。
  */
 @Component
-public class MQTT_3$1$2_18 extends MqttHandler {
+public class MQTT_3$1$2_18 extends AbstractMqttHandler {
 
     @Override
     protected Set<MqttMessageType> handlerType() {
