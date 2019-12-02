@@ -21,4 +21,5 @@ public interface MqttSubject {
     boolean pubAck(Channel ctx, MqttPublishMessage message);
 
     boolean pubrec(Channel ctx, MqttPublishMessage message);
+
 }

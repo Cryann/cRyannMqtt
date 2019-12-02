@@ -39,7 +39,7 @@ public class AccessorStore {
     public void delContext(Accessor accessor) {
         if ( accessor != null ) {
             log.debug("Del Accessor [{}]", accessor.identifier);
-            map.remove(accessor.identifier, accessor);
+            map.remove(accessor.identifier);
         }
     }
 

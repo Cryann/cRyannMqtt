@@ -7,6 +7,7 @@ import com.cryann.mqttserver.modle.Topic;
 import com.cryann.mqttserver.repository.AccessorRepository;
 import com.cryann.mqttserver.repository.TopicRepository;
 import com.cryann.mqttserver.service.MqttAccessor;
+import com.cryann.mqttserver.service.MsgStoreService;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.mqtt.*;
@@ -35,6 +36,8 @@ public class MqttAccessorImpl implements MqttAccessor {
     TopicRepository topicRepository;
     @Autowired
     MqttAccessor mqttAccessor;
+    @Autowired
+    MsgStoreService msgStoreService;
 
     @Override
     public boolean sendMsg(MqttSendMessage msg) {
@@ -51,20 +54,26 @@ public class MqttAccessorImpl implements MqttAccessor {
     }
 
     @Override
-    public boolean addAccessor(Channel channel, MqttConnectMessage message) {
+    public boolean addAccessor(Channel channel, MqttConnectMessage msg) {
         String id = channel.id().asShortText();
         Accessor accessor = accessorRepository.findByChannelId(id);
         if ( accessor == null ) {
             accessor = new Accessor();
-            accessor.setIdentifier(message.payload().clientIdentifier());
+            accessor.setIdentifier(msg.payload().clientIdentifier());
             accessor.setChannelId(id);
-            accessor.setAccessorName(message.payload().userName());
+            accessor.setAccessorName(msg.payload().userName());
             accessor.setAccessorIp(channel.remoteAddress().toString());
-            accessor.setWillRetain(message.variableHeader().isWillRetain());
-            accessor.setWillQoS(message.variableHeader().willQos());
-            accessor.setWillFlag(message.variableHeader().isWillFlag());
-            accessor.setCleanSession(message.variableHeader().isCleanSession());
-            accessor.setKeepLive(message.variableHeader().keepAliveTimeSeconds());
+            accessor.setWillFlag(msg.variableHeader().isWillFlag());
+            if ( msg.variableHeader().isWillFlag() ) {
+                MqttMessage mqttMessage = MqttMessageFactory.newMessage(
+                        new MqttFixedHeader(MqttMessageType.PUBLISH, false, MqttQoS.valueOf(msg.variableHeader().willQos()), msg.variableHeader().isWillRetain(), 0),
+                        new MqttPublishVariableHeader(msg.payload().willTopic(), msg.payload().hashCode()),
+                        Unpooled.buffer().writeBytes(msg.payload().willMessageInBytes())
+                );
+                accessor.setWillMessage((MqttPublishMessage) mqttMessage);
+            }
+            accessor.setCleanSession(msg.variableHeader().isCleanSession());
+            accessor.setKeepLive(msg.variableHeader().keepAliveTimeSeconds());
             accessor.setOnLine(true);
             accessor.setActiveTime(System.currentTimeMillis());
             accessor.setChannel(channel);
@@ -85,7 +94,7 @@ public class MqttAccessorImpl implements MqttAccessor {
                     t.getAccessors().remove(accessor);
                     if ( t.getAccessors().size() < 1 ) {
                         topicRepository.delete(t);
-                    }else {
+                    } else {
                         topicRepository.saveAndFlush(t);
                     }
                 });
@@ -110,9 +119,8 @@ public class MqttAccessorImpl implements MqttAccessor {
     @Override
     public Set<Channel> getAccessor(String topicFilter) {
         Set<Channel> channels = new HashSet<>();
-        // TODO 根据Access 获取Channel
+        // MARK 根据Access 获取Channel
         getTopicNames(topicFilter).forEach(a -> {
-//            a.setChannel(accessorStore.getContext(a.getIdentifier()).getChannel());
             channels.add(accessorStore.getContext(a.getIdentifier()).getChannel());
         });
         return channels;
@@ -178,6 +186,21 @@ public class MqttAccessorImpl implements MqttAccessor {
             accessor.setActiveTime(System.currentTimeMillis());
             accessorRepository.saveAndFlush(accessor);
             accessorStore.addContext(accessor);
+        });
+    }
+
+    @Override
+    public void willMessageSend(String identifier) {
+        // TODO 获取 Accessor信息
+        Optional.ofNullable(AccessorStore.instance().getContext(identifier)).ifPresent(accessor -> {
+            if(accessor.getWillFlag()){
+                Optional.of(accessor).ifPresent(a -> {
+                    Set<Channel> channels = mqttAccessor.getAccessor(a.getWillMessage().variableHeader().topicName());
+                    for (Channel channel : channels) {
+                        channel.writeAndFlush(a.getWillMessage().retain());
+                    }
+                });
+            }
         });
     }
 

@@ -19,4 +19,5 @@ public interface MsgStoreService {
     MqttSendMessage pollMsg(Channel channe);
 
     MqttSendMessage conversionMsg(Channel channel,MqttPublishMessage mqttMessage);
+
 }

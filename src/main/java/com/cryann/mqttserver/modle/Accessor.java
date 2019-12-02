@@ -1,6 +1,7 @@
 package com.cryann.mqttserver.modle;
 
 import io.netty.channel.Channel;
+import io.netty.handler.codec.mqtt.MqttPublishMessage;
 import lombok.Data;
 
 import javax.persistence.*;
@@ -27,11 +28,10 @@ public class Accessor {
 
     protected Long activeTime;
 
-    protected Boolean willRetain;
-
-    protected Integer willQoS;
-
     protected Boolean willFlag;
+
+    @Transient
+    protected MqttPublishMessage willMessage;
 
     protected Boolean cleanSession;
 
@@ -56,8 +56,6 @@ public class Accessor {
                 Objects.equals(accessorIp, accessor.accessorIp) &&
                 Objects.equals(channelId, accessor.channelId) &&
                 Objects.equals(activeTime, accessor.activeTime) &&
-                Objects.equals(willRetain, accessor.willRetain) &&
-                Objects.equals(willQoS, accessor.willQoS) &&
                 Objects.equals(willFlag, accessor.willFlag) &&
                 Objects.equals(cleanSession, accessor.cleanSession) &&
                 Objects.equals(keepLive, accessor.keepLive) &&

@@ -32,7 +32,7 @@ public class MQTT_3$1$2_18 extends AbstractMqttHandler {
         if ( !message.variableHeader().isWillFlag() && message.variableHeader().willQos() != 0 ) {
             throw new MqttException("如果遗嘱标志被设置为0，遗嘱QoS也必须设置为0(0x00) [MQTT-3.1.2-13]。");
         }
-        if ( message.variableHeader().isWillFlag() && ImmutableSet.of(0, 1, 2).contains(message.variableHeader().willQos()) ) {
+        if ( message.variableHeader().isWillFlag() && !ImmutableSet.of(0, 1, 2).contains(message.variableHeader().willQos()) ) {
             throw new MqttException("如果遗嘱标志被设置为1，遗嘱QoS的值可以等于0(0x00)，1(0x01)，2(0x02)。它的值不能等于3 [MQTT-3.1.2-14]。");
         }
         if ( !message.variableHeader().isWillFlag() && message.variableHeader().isWillRetain() ) {

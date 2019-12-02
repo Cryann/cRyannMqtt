@@ -38,4 +38,6 @@ public interface MqttAccessor {
 
     void updateAccessorByChannel(Channel channel);
 
+    void willMessageSend(String identifier);
+
 }
